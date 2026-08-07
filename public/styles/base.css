@@ -187,13 +187,13 @@ h6 {
 }
 
 h1 {
-  font-size: var(--fs-5xl);
+  font-size: clamp(var(--fs-3xl), 6vw, var(--fs-5xl));
 }
 h2 {
-  font-size: var(--fs-4xl);
+  font-size: clamp(var(--fs-2xl), 4.5vw, var(--fs-4xl));
 }
 h3 {
-  font-size: var(--fs-3xl);
+  font-size: clamp(var(--fs-xl), 3.5vw, var(--fs-3xl));
 }
 h4 {
   font-size: var(--fs-2xl);

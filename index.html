@@ -977,7 +977,7 @@
         })
       };
       baseLayers['Standard'].addTo(map);
-      L.control.layers(baseLayers, null, { collapsed: false }).addTo(map);
+      L.control.layers(baseLayers, null, { collapsed: window.innerWidth < 768 }).addTo(map);
 
       // ---- Satellite toggle button ----
       const layerToggleBtn = document.getElementById('layerToggleBtn');

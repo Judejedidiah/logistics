@@ -4,7 +4,7 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin — Reports — Sharon's Route</title>
   <link rel="stylesheet" href="../styles/base.css">
-  <style>body{background:var(--cream)}.admin-layout{display:flex;min-height:100vh}.admin-sidebar{width:220px;background:var(--navy);padding:var(--space-6);display:none;flex-direction:column}.admin-sidebar a{color:rgba(255,255,255,0.6);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);font-size:var(--fs-sm);transition:all var(--transition-fast)}.admin-sidebar a:hover,.admin-sidebar a.active{background:rgba(255,255,255,0.1);color:var(--white)}.admin-main{flex:1;padding:var(--space-6)}.admin-main h1{font-size:var(--fs-2xl)}.report-grid{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:var(--space-8)}.report-card{background:var(--white);border-radius:var(--radius-lg);padding:var(--space-6);border:1px solid var(--gray-200);text-align:center}.report-card .num{font-size:var(--fs-4xl);font-weight:800;font-family:var(--font-heading)}.report-card .label{font-size:var(--fs-xs);color:var(--gray-500);text-transform:uppercase;letter-spacing:0.05em;font-weight:600}.orange{color:var(--orange)}.navy{color:var(--navy)}.lime{color:var(--lime)}@media(min-width:768px){.admin-sidebar{display:flex}}canvas{max-width:100%}</style>
+  <style>body{background:var(--cream)}.admin-layout{display:flex;min-height:100vh}.admin-sidebar{width:220px;background:var(--navy);padding:var(--space-6);display:none;flex-direction:column}.admin-sidebar a{color:rgba(255,255,255,0.6);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);font-size:var(--fs-sm);transition:all var(--transition-fast)}.admin-sidebar a:hover,.admin-sidebar a.active{background:rgba(255,255,255,0.1);color:var(--white)}.admin-main{flex:1;padding:var(--space-6)}.admin-main h1{font-size:var(--fs-2xl)}.report-grid{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:var(--space-8)}.report-card{background:var(--white);border-radius:var(--radius-lg);padding:var(--space-6);border:1px solid var(--gray-200);text-align:center}.report-card .num{font-size:var(--fs-4xl);font-weight:800;font-family:var(--font-heading)}.report-card .label{font-size:var(--fs-xs);color:var(--gray-500);text-transform:uppercase;letter-spacing:0.05em;font-weight:600}.orange{color:var(--orange)}.navy{color:var(--navy)}.lime{color:var(--lime)}.admin-mobile-nav{display:flex;gap:var(--space-2);overflow-x:auto;margin-bottom:var(--space-6);padding-bottom:var(--space-2)}.admin-mobile-nav a{white-space:nowrap;padding:var(--space-2) var(--space-4);border-radius:var(--radius-full);background:var(--white);font-size:var(--fs-sm);font-weight:500;color:var(--navy);border:1px solid var(--gray-200);text-decoration:none}.admin-mobile-nav a.active{background:var(--navy);color:var(--white);border-color:var(--navy)}@media(min-width:768px){.admin-sidebar{display:flex}}@media(min-width:768px){.admin-mobile-nav{display:none}}canvas{max-width:100%}</style>
 </head>
 <body>
   <div class="admin-layout">
@@ -14,6 +14,15 @@
       <a href="/dashboard" style="margin-top:auto;color:rgba(255,255,255,0.4)">← Back to Dashboard</a>
     </aside>
     <main class="admin-main">
+<div class="admin-mobile-nav">
+        <a href="/okehie">Overview</a>
+        <a href="/okehie/shipments">Shipments</a>
+        <a href="/okehie/drivers">Drivers</a>
+        <a href="/okehie/fleet">Fleet</a>
+        <a href="/okehie/customers">Customers</a>
+        <a href="/okehie/invoicing">Invoicing</a>
+        <a href="/okehie/reports" class="active">Reports</a>
+      </div>
       <h1>Reports</h1>
       <div style="margin-bottom:var(--space-4)">
         <select id="periodSelect" onchange="loadReports()" style="padding:var(--space-2) var(--space-3);border:1px solid var(--gray-200);border-radius:var(--radius-md)">

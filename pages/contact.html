@@ -162,7 +162,7 @@
       })
     };
     baseLayers['Standard'].addTo(map);
-    L.control.layers(baseLayers, null, { collapsed: false }).addTo(map);
+    L.control.layers(baseLayers, null, { collapsed: window.innerWidth < 768 }).addTo(map);
     const basePin = L.divIcon({ className: '', html: '<div style="width:34px;height:34px;border:2.5px solid #fff;border-radius:50%;background:url(/assets/images/icons/warehouse.jpg) center/cover no-repeat;box-shadow:0 2px 8px rgba(0,0,0,0.35)"></div>', iconSize: [34, 34], iconAnchor: [17, 17], popupAnchor: [0, -18] });
     L.marker([6.5244, 3.3792], { icon: basePin }).addTo(map).bindPopup('<h3>Lagos HQ</h3><p>15 Awolowo Road, Ikeja, Lagos</p>');
     setTimeout(() => map.invalidateSize(), 500);
