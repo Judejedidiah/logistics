@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wallet — Sharon's Route</title>
+  <link rel="stylesheet" href="../styles/base.css">
+  <style>body{background:var(--cream)}.dash-layout{display:flex;min-height:100vh}.dash-sidebar{width:250px;background:var(--navy);padding:var(--space-6);display:none;flex-direction:column}.dash-sidebar a{color:rgba(255,255,255,0.6);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);font-size:var(--fs-sm);transition:all var(--transition-fast)}.dash-sidebar a:hover,.dash-sidebar a.active{background:rgba(255,255,255,0.1);color:var(--white)}.dash-main{flex:1;padding:var(--space-6)}.wallet-card{background:var(--white);border-radius:var(--radius-xl);padding:var(--space-8);border:1px solid var(--gray-200);max-width:500px;margin-bottom:var(--space-6)}.balance{font-size:var(--fs-5xl);font-weight:800;font-family:var(--font-heading);color:var(--orange)}.tx-item{display:flex;justify-content:space-between;padding:var(--space-3) 0;border-bottom:1px solid var(--gray-100);font-size:var(--fs-sm)}.tx-item .credit{color:#22c55e}.tx-item .debit{color:#ef4444}@media(min-width:768px){.dash-sidebar{display:flex}}.mobile-nav{display:flex;gap:var(--space-2);overflow-x:auto;margin-bottom:var(--space-6)}.mobile-nav a{white-space:nowrap;padding:var(--space-2) var(--space-4);border-radius:var(--radius-full);background:var(--white);font-size:var(--fs-sm);font-weight:500;color:var(--navy);border:1px solid var(--gray-200)}.mobile-nav a.active{background:var(--navy);color:var(--white)}@media(min-width:768px){.mobile-nav{display:none}}</style>
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar">
+      <a href="/" class="logo-dark"><span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="white"/><path d="M6 10l3 3 5-6" stroke="#B4FF39" stroke-width="2"/></svg></span><span class="brand-name">Sharon's</span><span class="brand-route">Route</span></a>
+      <a href="/dashboard">Dashboard</a><a href="/dashboard/book">Book a Shipment</a><a href="/dashboard/shipments">My Shipments</a><a href="/dashboard/wallet" class="active">Wallet</a><a href="/dashboard/support">Support</a><a href="/dashboard/profile">Profile</a>
+      <a href="/" style="margin-top:auto;color:rgba(255,255,255,0.4)" id="logoutBtn">Sign Out</a>
+    </aside>
+    <main class="dash-main">
+      <div class="dash-header"><h1>Wallet</h1></div>
+      <div class="mobile-nav"><a href="/dashboard">Dashboard</a><a href="/dashboard/book">Book</a><a href="/dashboard/shipments">Shipments</a><a href="/dashboard/wallet" class="active">Wallet</a><a href="/dashboard/support">Support</a></div>
+      <div class="wallet-card">
+        <p style="font-size:var(--fs-sm);color:var(--gray-500);text-transform:uppercase;letter-spacing:0.05em;font-weight:600">Balance</p>
+        <div class="balance" id="walletBalance">₦0</div>
+        <div style="display:flex;gap:var(--space-4);margin-top:var(--space-6)">
+          <button class="btn btn-primary" onclick="fundWallet()">Fund Wallet</button>
+        </div>
+      </div>
+      <h3 style="margin-bottom:var(--space-4);font-size:var(--fs-lg)">Transaction History</h3>
+      <div id="transactions"><p style="color:var(--gray-500);font-size:var(--fs-sm)">No transactions yet.</p></div>
+      <div id="paystackForm" style="display:none;max-width:500px;margin-top:var(--space-6);background:var(--white);padding:var(--space-6);border-radius:var(--radius-lg);border:1px solid var(--gray-200)">
+        <h3 style="margin-bottom:var(--space-4)">Fund Your Wallet</h3>
+        <div class="form-group"><label class="form-label">Amount (₦)</label><input class="form-input" type="number" id="fundAmount" min="100" placeholder="e.g. 5000"></div>
+        <button class="btn btn-primary" onclick="initializePayment()">Proceed to Payment</button>
+        <button class="btn btn-outline mt-4" onclick="document.getElementById('paystackForm').style.display='none'">Cancel</button>
+      </div>
+    </main>
+  </div>
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) { window.location.href = '/auth/login'; throw new Error('No auth token'); }
+    const origFetch = window.fetch;
+    window.fetch = function(u, o) { return origFetch(u, o).then(r => { if (r.status === 401) { localStorage.removeItem('token'); window.location.href = '/auth/login'; } return r; }); };
+
+    async function loadWallet() {
+      try {
+        const res = await fetch('/api/wallet', { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        if (res.ok) {
+          document.getElementById('walletBalance').textContent = '₦' + Number(data.wallet.balance).toLocaleString();
+          if (data.transactions && data.transactions.length > 0) {
+            document.getElementById('transactions').innerHTML = data.transactions.map(t =>
+              `<div class="tx-item"><span>${t.description || t.type} <span style="color:var(--gray-400)">${new Date(t.created_at).toLocaleDateString('en-NG')}</span></span><span class="${t.type}">${t.type === 'credit' ? '+' : '-'}₦${Number(t.amount).toLocaleString()}</span></div>`
+            ).join('');
+          }
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    function fundWallet() { document.getElementById('paystackForm').style.display = 'block'; }
+
+    async function initializePayment() {
+      const amount = parseFloat(document.getElementById('fundAmount').value);
+      if (!amount || amount < 100) { alert('Minimum amount is ₦100'); return; }
+      try {
+        const res = await fetch('/api/payments/initialize', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ amount, shipmentId: null })
+        });
+        const data = await res.json();
+        if (res.ok) { window.location.href = data.authorizationUrl; }
+        else { alert(data.error || 'Payment initialization failed'); }
+      } catch (e) { alert('Connection error'); }
+    }
+
+    loadWallet();
+    document.getElementById('logoutBtn').addEventListener('click', function(e) { e.preventDefault(); localStorage.removeItem('token'); window.location.href = '/'; });
+  </script>
+</body>
+</html>

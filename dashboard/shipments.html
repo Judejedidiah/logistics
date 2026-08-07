@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Shipments — Sharon's Route</title>
+  <link rel="stylesheet" href="../styles/base.css">
+  <style>body{background:var(--cream)}.dash-layout{display:flex;min-height:100vh}.dash-sidebar{width:250px;background:var(--navy);padding:var(--space-6);display:none;flex-direction:column}.dash-sidebar a{color:rgba(255,255,255,0.6);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);font-size:var(--fs-sm);transition:all var(--transition-fast)}.dash-sidebar a:hover,.dash-sidebar a.active{background:rgba(255,255,255,0.1);color:var(--white)}.dash-sidebar .logo-dark{margin-bottom:var(--space-8)}.dash-main{flex:1;padding:var(--space-6)}.dash-header h1{font-size:var(--fs-2xl)}.shipment-row{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:var(--space-5);margin-bottom:var(--space-3);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-4)}.shipment-row .tn{font-weight:700;font-family:var(--font-heading)}.shipment-row .meta{font-size:var(--fs-sm);color:var(--gray-500)}.status-pill{padding:var(--space-1) var(--space-3);border-radius:var(--radius-full);font-size:var(--fs-xs);font-weight:600}@media(min-width:768px){.dash-sidebar{display:flex}}.mobile-nav{display:flex;gap:var(--space-2);overflow-x:auto;margin-bottom:var(--space-6)}.mobile-nav a{white-space:nowrap;padding:var(--space-2) var(--space-4);border-radius:var(--radius-full);background:var(--white);font-size:var(--fs-sm);font-weight:500;color:var(--navy);border:1px solid var(--gray-200)}.mobile-nav a.active{background:var(--navy);color:var(--white);border-color:var(--navy)}@media(min-width:768px){.mobile-nav{display:none}}</style>
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar">
+      <a href="/" class="logo-dark"><span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="white"/><path d="M6 10l3 3 5-6" stroke="#B4FF39" stroke-width="2"/></svg></span><span class="brand-name">Sharon's</span><span class="brand-route">Route</span></a>
+      <a href="/dashboard">Dashboard</a><a href="/dashboard/book">Book a Shipment</a><a href="/dashboard/shipments" class="active">My Shipments</a><a href="/dashboard/wallet">Wallet</a><a href="/dashboard/support">Support</a><a href="/dashboard/profile">Profile</a>
+      <a href="/" style="margin-top:auto;color:rgba(255,255,255,0.4)" id="logoutBtn">Sign Out</a>
+    </aside>
+    <main class="dash-main">
+      <div class="dash-header"><h1>My Shipments</h1></div>
+      <div class="mobile-nav"><a href="/dashboard">Dashboard</a><a href="/dashboard/book">Book</a><a href="/dashboard/shipments" class="active">Shipments</a><a href="/dashboard/wallet">Wallet</a><a href="/dashboard/support">Support</a></div>
+      <div id="shipmentsList"><p style="color:var(--gray-500)">Loading...</p></div>
+    </main>
+  </div>
+  <script>
+    const origFetch = window.fetch;
+    window.fetch = function(u, o) { return origFetch(u, o).then(r => { if (r.status === 401) { localStorage.removeItem('token'); window.location.href = '/auth/login'; } return r; }); };
+
+    async function loadShipments() {
+      const token = localStorage.getItem('token');
+      if (!token) { window.location.href = '/auth/login'; return; }
+      const res = await fetch('/api/shipments', { headers: { 'Authorization': 'Bearer ' + token } });
+      const data = await res.json();
+      const container = document.getElementById('shipmentsList');
+      if (!data.shipments || data.shipments.length === 0) {
+        container.innerHTML = '<p style="color:var(--gray-500)">No shipments yet. <a href="/dashboard/book">Book your first shipment</a>.</p>'; return;
+      }
+      container.innerHTML = data.shipments.map(s => {
+        const statusColors = {booked:'var(--gray-300)',picked:'var(--orange)',transit:'var(--navy)',delivery:'var(--lime)',delivered:'#22c55e',failed:'#ef4444',cancelled:'var(--gray-400)'};
+        return `<div class="shipment-row"><div><div class="tn">${s.tracking_number}</div><div class="meta">${s.service_type} · ${s.weight_kg}kg · ${new Date(s.created_at).toLocaleDateString('en-NG')}</div></div><span class="status-pill" style="background:${statusColors[s.status]||'var(--gray-200)'};color:${s.status==='delivery'?'var(--navy)':'white'}">${s.status.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}</span></div>`;
+      }).join('');
+    }
+    loadShipments();
+    document.getElementById('logoutBtn').addEventListener('click', function(e) { e.preventDefault(); localStorage.removeItem('token'); window.location.href = '/'; });
+  </script>
+</body>
+</html>

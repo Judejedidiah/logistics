@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Fleet — Sharon's Route</title>
+  <link rel="stylesheet" href="../styles/base.css">
+  <style>body{background:var(--cream)}.admin-layout{display:flex;min-height:100vh}.admin-sidebar{width:220px;background:var(--navy);padding:var(--space-6);display:none;flex-direction:column}.admin-sidebar a{color:rgba(255,255,255,0.6);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);font-size:var(--fs-sm);transition:all var(--transition-fast)}.admin-sidebar a:hover,.admin-sidebar a.active{background:rgba(255,255,255,0.1);color:var(--white)}.admin-main{flex:1;padding:var(--space-6)}.admin-main h1{font-size:var(--fs-2xl)}.fleet-grid{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.vehicle-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:var(--space-5)}.vehicle-card h3{font-size:var(--fs-base)}.vehicle-card p{font-size:var(--fs-sm);color:var(--gray-500)}@media(min-width:768px){.admin-sidebar{display:flex}}</style>
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <a href="/" class="logo-dark" style="margin-bottom:var(--space-8)"><span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="white"/><path d="M6 10l3 3 5-6" stroke="#B4FF39" stroke-width="2"/></svg></span><span class="brand-name">Sharon's</span><span class="brand-route">Route</span></a>
+      <a href="/okehie/shipments">Shipments</a><a href="/okehie/drivers">Drivers</a><a href="/okehie/fleet" class="active">Fleet</a><a href="/okehie/customers">Customers</a><a href="/okehie/invoicing">Invoicing</a><a href="/okehie/reports">Reports</a>
+      <a href="/dashboard" style="margin-top:auto;color:rgba(255,255,255,0.4)">← Back to Dashboard</a>
+    </aside>
+    <main class="admin-main">
+      <h1>Fleet</h1>
+      <div class="fleet-grid" id="fleetGrid"><p style="color:var(--gray-500)">Loading...</p></div>
+    </main>
+  </div>
+  <script>
+    const token = localStorage.getItem('token');
+    const ADMIN_ROLES = ['admin', 'ops'];
+    function okehieRole(t) {
+      try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role; } catch (e) { return null; }
+    }
+    if (!token) { window.location.href = '/okehie/login'; throw new Error('No auth token'); }
+    if (!ADMIN_ROLES.includes(okehieRole(token))) { window.location.href = '/dashboard'; throw new Error('Not authorized for Okehie'); }
+    const origFetch = window.fetch;
+    window.fetch = function(u, o) { return origFetch(u, o).then(r => { if (r.status === 401) { localStorage.removeItem('token'); window.location.href = '/okehie/login'; } return r; }); };
+    const requireStaff = origFetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + token } })
+      .then(me => { if (!me.ok) { localStorage.removeItem('token'); window.location.href = '/okehie/login'; throw new Error('Session invalid'); } })
+      .catch(() => {});
+    requireStaff.then(() => fetch('/api/admin/fleet', { headers: { 'Authorization': 'Bearer ' + token } })
+      .then(r => r.json()).then(data => {
+        const grid = document.getElementById('fleetGrid');
+        if (!data.vehicles || data.vehicles.length === 0) { grid.innerHTML = '<p style="color:var(--gray-500)">No vehicles found.</p>'; return; }
+        grid.innerHTML = data.vehicles.map(v =>
+          `<div class="vehicle-card"><h3>${v.plate_number}</h3><p>${v.brand || ''} ${v.model || ''} (${v.year || ''})</p><p>Type: ${v.type} · Capacity: ${v.capacity_kg || '—'}kg</p><p style="font-size:var(--fs-xs);color:var(--gray-400)">Driver: ${v.driver_first || '—'} ${v.driver_last || ''} · Status: ${v.status}</p></div>`
+        ).join('');
+      }).catch(() => { document.getElementById('fleetGrid').innerHTML = '<p style="color:var(--gray-500)">Error loading fleet.</p>'; }));
+  </script>
+</body>
+</html>

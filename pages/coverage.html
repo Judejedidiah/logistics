@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coverage — Sharon's Route</title>
+  <meta name="description" content="Sharon's Route serves all 36 states in Nigeria with hubs in Lagos, Abuja, Port Harcourt, Ibadan, Kano, and Enugu.">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    .page-hero{background:var(--navy);padding:120px 0 var(--space-16);text-align:center}
+    .page-hero h1{color:var(--white);font-size:var(--fs-4xl);margin-bottom:var(--space-4)}
+    .page-hero p{color:rgba(255,255,255,0.7);max-width:550px;margin:0 auto}
+    .coverage-page-map{height:450px;border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--gray-200);position:relative}
+    @media(min-width:768px){.coverage-page-map{height:550px}}
+    .hub-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:var(--space-5)}
+    .hub-card h4{margin-bottom:var(--space-2)}
+    .hub-card p{font-size:var(--fs-sm);color:var(--gray-500);margin:0}
+
+    .live-badge{position:absolute;top:16px;left:16px;z-index:1000;background:#ef4444;color:#fff;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px;letter-spacing:.5px;box-shadow:0 2px 12px rgba(239,68,68,0.35);pointer-events:none}
+    .live-badge::before{content:'';width:6px;height:6px;background:#fff;border-radius:50%;animation:livePulse 1.5s ease-in-out infinite}
+    @keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.7)}}
+
+    .live-feed{position:absolute;top:56px;right:16px;z-index:1000;background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,.13);width:270px;max-height:310px;display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,sans-serif}
+    .live-feed-header{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #f0f0f0;font-size:13px;font-weight:600;color:#111}
+    .live-feed-header .dot{width:7px;height:7px;background:#22c55e;border-radius:50%;animation:livePulse 1.5s ease-in-out infinite}
+    .live-feed-header .time{margin-left:auto;font-size:11px;color:#999;font-weight:400}
+    .live-feed-body{padding:4px 0;overflow-y:auto;flex:1}
+    .feed-item{display:flex;align-items:flex-start;gap:10px;padding:8px 16px;font-size:12px;color:#333;border-bottom:1px solid #f8f8f8;animation:slideIn .3s ease-out}
+    @keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+    .feed-item:last-child{border-bottom:none}
+    .feed-item .fi{width:26px;height:26px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.15);flex-shrink:0;margin-top:1px;overflow:hidden}
+    .feed-item .fi img{width:100%;height:100%;object-fit:cover;display:block}
+    .feed-item .text{line-height:1.4}
+    .feed-item .text strong{color:#111}
+    .feed-item .text .ts{color:#999;font-size:10px;display:block;margin-top:2px}
+
+    .geo-btn{position:absolute;bottom:24px;right:16px;z-index:1000;width:40px;height:40px;background:#fff url(/assets/images/icons/pin.jpg) center/cover no-repeat;border:none;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+    .geo-btn:hover{transform:scale(1.08)}
+    .geo-btn:active{transform:scale(.95)}
+
+    .sat-btn{position:absolute;bottom:24px;left:16px;z-index:1000;height:40px;padding:0 12px;background:#fff;border:none;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:pointer;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#333;transition:transform .15s}
+    .sat-btn .st-thumb{width:24px;height:24px;border-radius:50%;border:1.5px solid #e5e5e5;background:url(/assets/images/icons/satellite.jpg) center/cover no-repeat;flex-shrink:0}
+    .sat-btn:hover{transform:scale(1.05)}
+    .sat-btn:active{transform:scale(.95)}
+    .sat-btn.active{background:#0B1F3A;color:#fff}
+
+    .vehicle-marker{border-radius:50%;animation:vehicleBounce 1.2s ease-in-out infinite;transition:transform .3s}
+    @keyframes vehicleBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+    .vehicle-popup{font-family:system-ui,sans-serif;min-width:180px}
+    .vehicle-popup .vp-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+    .vehicle-popup .vp-header .vp-id{font-weight:700;font-size:15px;color:#111}
+    .vehicle-popup .vp-route{font-size:12px;color:#666;margin-bottom:4px}
+    .vehicle-popup .vp-status{font-size:12px;color:#333}
+    .vehicle-popup .vp-status .vp-dot{color:#22c55e;font-weight:700}
+    .vehicle-popup .vp-time{font-size:10px;color:#999;margin-top:4px}
+  </style>
+</head>
+<body>
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="container nav-inner">
+      <a href="/" class="logo-light"><span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#0B1F3A"/><path d="M6 10l3 3 5-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-name">Sharon's</span><span class="brand-route">Route</span></a>
+      <ul class="nav-links">
+        <li><a href="/services">Services</a></li>
+        <li><a href="/track">Track</a></li>
+        <li><a href="/quote">Get a Quote</a></li>
+        <li><a href="/coverage">Coverage</a></li>
+        <li><a href="/contact">Contact</a></li>
+        <li><a href="/auth/login" class="btn btn-primary btn-sm">Sign In</a></li>
+      </ul>
+      <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+    <div class="nav-mobile">
+      <a href="/services">Services</a><a href="/track">Track Shipment</a><a href="/quote">Get a Quote</a>
+      <a href="/coverage">Coverage</a><a href="/about">About Us</a><a href="/blog">Blog</a>
+      <a href="/careers">Careers</a><a href="/contact">Contact</a><a href="/faq">FAQ</a>
+      <a href="/auth/login" class="btn btn-primary mt-6">Sign In</a>
+    </div>
+  </nav>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Our Coverage</h1>
+      <p>We serve businesses across all 36 states of Nigeria with strategically located hubs and delivery routes spanning every region.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="coverage-page-map" id="coverageMap" role="application" aria-label="Nigeria coverage map">
+        <div class="live-badge">LIVE</div>
+        <div class="live-feed" id="liveFeed">
+          <div class="live-feed-header">
+            <span class="dot"></span>
+            <span>Live Activity</span>
+            <span class="time" id="feedTime">just now</span>
+          </div>
+          <div class="live-feed-body" id="feedBody">
+            <div class="feed-item"><span class="fi"><img src="/assets/images/icons/truck.jpg" alt=""></span><div class="text"><strong>System online</strong><span class="ts">just now</span></div></div>
+          </div>
+        </div>
+        <button class="geo-btn" id="geoBtn" aria-label="Find my location" title="Find my location"></button>
+        <button class="sat-btn" id="satBtn" aria-label="Toggle satellite view" aria-pressed="false" title="Toggle satellite view"><span class="st-thumb"></span> Satellite</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-cream">
+    <div class="container">
+      <h2 class="section-title">Our Hubs</h2>
+      <div class="grid grid-3">
+        <div class="hub-card"><h4>Lagos HQ</h4><p>15 Awolowo Road, Ikeja, Lagos<br>Head Office & Main Hub</p></div>
+        <div class="hub-card"><h4>Abuja Hub</h4><p>[ABUJA HUB ADDRESS — TO BE PROVIDED]<br>North-Central Hub</p></div>
+        <div class="hub-card"><h4>Port Harcourt Hub</h4><p>[PORT HARCOURT HUB ADDRESS — TO BE PROVIDED]<br>South-South Hub</p></div>
+        <div class="hub-card"><h4>Ibadan Hub</h4><p>[IBADAN HUB ADDRESS — TO BE PROVIDED]<br>South-West Hub</p></div>
+        <div class="hub-card"><h4>Kano Hub</h4><p>[KANO HUB ADDRESS — TO BE PROVIDED]<br>North-West Hub</p></div>
+        <div class="hub-card"><h4>Enugu Hub</h4><p>[ENUGU HUB ADDRESS — TO BE PROVIDED]<br>South-East Hub</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">States We Serve</h2>
+      <div class="grid grid-3" id="statesList"></div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <h2>Don't See Your Location?</h2>
+      <p>Contact us and we'll find a way to serve you.</p>
+      <a href="/contact" class="btn btn-primary btn-lg">Contact Us</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div><a href="/" class="logo-dark"><span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="white"/><path d="M6 10l3 3 5-6" stroke="#B4FF39" stroke-width="2"/></svg></span><span class="brand-name">Sharon's</span><span class="brand-route">Route</span></a><p style="margin-top:var(--space-4);font-size:var(--fs-sm)">Reliable logistics across Nigeria.</p></div>
+        <div><h4>Services</h4><a href="/services/last-mile-delivery">Last-Mile Delivery</a><a href="/services/ecommerce-fulfillment">Ecommerce Fulfillment</a><a href="/services/warehousing">Warehousing</a><a href="/services/freight-haulage">Freight Haulage</a></div>
+        <div><h4>Company</h4><a href="/about">About Us</a><a href="/blog">Blog</a><a href="/careers">Careers</a><a href="/contact">Contact</a><a href="/faq">FAQ</a></div>
+        <div><h4>Legal</h4><a href="/terms">Terms of Service</a><a href="/privacy">Privacy Policy</a></div>
+      </div>
+      <div class="footer-bottom"><span>&copy; 2026 Sharon's Route. All rights reserved.</span><span>RC 0000000</span></div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // ---- states list ----
+    (function(){
+      const states = ["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara","Abuja (FCT)"];
+      const sl = document.getElementById('statesList');
+      states.sort().forEach(function(s){
+        var d = document.createElement('div');
+        d.className = 'card text-center';
+        d.style.padding = 'var(--space-4)';
+        d.innerHTML = '<h4 style="font-size:var(--fs-base);margin:0">' + s + '</h4>';
+        sl.appendChild(d);
+      });
+    })();
+
+    // ---- real-time map ----
+    (function(){
+      var mapEl = document.getElementById('coverageMap');
+      if (!mapEl) return;
+
+      var map = L.map(mapEl, {
+        center: [9.0820, 8.6753],
+        zoom: 6,
+        scrollWheelZoom: true,
+        zoomControl: true
+      });
+
+      var baseLayers = {
+        'Standard': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
+          subdomains: 'abcd',
+          maxZoom: 19
+        }),
+        'Satellite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+          maxNativeZoom: 18,
+          maxZoom: 19
+        })
+      };
+      baseLayers['Standard'].addTo(map);
+      L.control.layers(baseLayers, null, { collapsed: false }).addTo(map);
+
+      // ---- satellite toggle button ----
+      var satBtn = document.getElementById('satBtn');
+      var stdLayer = baseLayers['Standard'];
+      var satLayer = baseLayers['Satellite'];
+      var satOn = false;
+
+      if (satBtn) {
+        function syncSatBtn(){
+          satBtn.classList.toggle('active', satOn);
+          satBtn.setAttribute('aria-pressed', satOn ? 'true' : 'false');
+          satBtn.innerHTML = satOn ? '<span class="st-thumb"></span> Standard' : '<span class="st-thumb"></span> Satellite';
+        }
+        map.on('baselayerchange', function(e){
+          satOn = e.layer === satLayer;
+          syncSatBtn();
+        });
+        satBtn.addEventListener('click', function(){
+          var from = satOn ? satLayer : stdLayer;
+          var to = satOn ? stdLayer : satLayer;
+          map.removeLayer(from);
+          to.addTo(map);
+          satOn = !satOn;
+          syncSatBtn();
+        });
+      }
+
+      // ---- hubs ----
+      var hubs = [
+        { name: 'Lagos HQ', lat: 6.5244, lng: 3.3792, desc: 'Head Office & Main Hub' },
+        { name: 'Abuja Hub', lat: 9.0765, lng: 7.3986, desc: 'North-Central Hub' },
+        { name: 'Port Harcourt Hub', lat: 4.8156, lng: 7.0498, desc: 'South-South Hub' },
+        { name: 'Ibadan Hub', lat: 7.3775, lng: 3.9470, desc: 'South-West Hub' },
+        { name: 'Kano Hub', lat: 12.0022, lng: 8.5920, desc: 'North-West Hub' },
+        { name: 'Enugu Hub', lat: 6.4483, lng: 7.5136, desc: 'South-East Hub' }
+      ];
+
+      var hubIcon = L.divIcon({
+        className: '',
+        html: '<div style="width:32px;height:32px;border:2.5px solid #fff;border-radius:50%;background:url(/assets/images/icons/warehouse.jpg) center/cover no-repeat;box-shadow:0 2px 8px rgba(0,0,0,0.35)"></div>',
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+        popupAnchor: [0, -18]
+      });
+
+      hubs.forEach(function(h){
+        L.marker([h.lat, h.lng], { icon: hubIcon }).addTo(map).bindPopup('<h3>' + h.name + '</h3><p style="font-size:13px;color:#666">' + h.desc + '</p>');
+      });
+
+      // ---- route lines ----
+      var lagos = [6.5244, 3.3792];
+      var dests = [[9.0765,7.3986],[4.8156,7.0498],[7.3775,3.9470],[12.0022,8.5920],[6.4483,7.5136]];
+      dests.forEach(function(d){
+        L.polyline([lagos, d], {
+          color: '#FF6B00', weight: 1.5, opacity: 0.4, dashArray: '6, 8'
+        }).addTo(map);
+      });
+
+      // ---- vehicle icon ----
+      var vehicleIcon = L.divIcon({
+        className: '',
+        html: '<div class="vehicle-marker" style="width:34px;height:34px;background:url(/assets/images/icons/truck.jpg) center/cover no-repeat;border:2.5px solid #fff;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,0.4)"></div>',
+        iconSize: [34, 34],
+        iconAnchor: [17, 17],
+        popupAnchor: [0, -18]
+      });
+
+      // ---- animated delivery vehicles ----
+      var routes = [
+        { from: 'Lagos HQ',       fl: [6.5244, 3.3792], to: 'Abuja Hub',          tl: [9.0765, 7.3986] },
+        { from: 'Lagos HQ',       fl: [6.5244, 3.3792], to: 'Port Harcourt Hub',  tl: [4.8156, 7.0498] },
+        { from: 'Abuja Hub',      fl: [9.0765, 7.3986], to: 'Kano Hub',           tl: [12.0022, 8.5920] },
+        { from: 'Port Harcourt Hub', fl: [4.8156, 7.0498], to: 'Enugu Hub',       tl: [6.4483, 7.5136] },
+        { from: 'Lagos HQ',       fl: [6.5244, 3.3792], to: 'Ibadan Hub',         tl: [7.3775, 3.9470] }
+      ];
+
+      var vehicleIds = ['SR-102', 'SR-105', 'SR-108', 'SR-112', 'SR-117'];
+      var statuses = ['En route', 'In transit', 'On schedule', 'Approaching'];
+
+      var vehicles = [];
+      routes.forEach(function(r, i){
+        var progress = Math.random();
+        var lat = r.fl[0] + (r.tl[0] - r.fl[0]) * progress;
+        var lng = r.fl[1] + (r.tl[1] - r.fl[1]) * progress;
+        var speed = 0.00015 + Math.random() * 0.00025;
+        var statusIdx = Math.floor(Math.random() * statuses.length);
+
+        var marker = L.marker([lat, lng], { icon: vehicleIcon }).addTo(map);
+        marker.bindPopup(
+          '<div class="vehicle-popup">' +
+            '<div class="vp-header"><span style="width:26px;height:26px;border-radius:50%;background:url(/assets/images/icons/van.jpg) center/cover no-repeat;display:inline-block;flex-shrink:0"></span><span class="vp-id">' + vehicleIds[i] + '</span></div>' +
+            '<div class="vp-route">' + r.from + ' → ' + r.to + '</div>' +
+            '<div class="vp-status"><span class="vp-dot">●</span> ' + statuses[statusIdx] + '</div>' +
+            '<div class="vp-time">Updated just now</div>' +
+          '</div>'
+        );
+
+        vehicles.push({
+          route: r, marker: marker, progress: progress, speed: speed,
+          id: vehicleIds[i], statusIdx: statusIdx, elapsed: 0
+        });
+      });
+
+      // ---- live feed ----
+      var feedBody = document.getElementById('feedBody');
+      var feedTime = document.getElementById('feedTime');
+      var eventCount = 0;
+
+      var feedTemplates = [
+        '{v} departed {from} → {to}',
+        '{v} arrived at {to}',
+        'Package #{n} picked up from {city}',
+        'Package #{n} delivered in {city}',
+        '{v} passed {cp} checkpoint',
+        'Package #{n} in transit to {city}',
+        '{v} is {status} to {to}'
+      ];
+
+      var cities = ['Ikeja', 'Victoria Island', 'Garki', 'GRA PH', 'Bodija', 'Kano City', 'Enugu Town', 'Aba', 'Warri', 'Jos', 'Minna'];
+      var checkpoints = ['Ore', 'Lokoja', 'Benin', 'Shagamu', 'Kaduna', 'Awka', 'Jebba', 'Otukpo'];
+
+      function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+
+      function addFeedEvent(){
+        var now = new Date();
+        var timeStr = pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
+
+        var tpl = feedTemplates[Math.floor(Math.random() * feedTemplates.length)];
+        var v = vehicles[Math.floor(Math.random() * vehicles.length)];
+        var city = cities[Math.floor(Math.random() * cities.length)];
+        var cp = checkpoints[Math.floor(Math.random() * checkpoints.length)];
+        var n = Math.floor(1000 + Math.random() * 9000);
+        var status = statuses[Math.floor(Math.random() * statuses.length)];
+
+        var text = tpl
+          .replace('{v}', '<strong>' + v.id + '</strong>')
+          .replace('{from}', v.route.from)
+          .replace('{to}', v.route.to)
+          .replace('{city}', city)
+          .replace('{cp}', cp)
+          .replace('{n}', 'SR-' + n)
+          .replace('{status}', status);
+
+        var icons = ['truck', 'parcel', 'pin', 'delivered', 'dispatch'];
+        var iconImgs = {
+          truck: '/assets/images/icons/truck.jpg', parcel: '/assets/images/icons/parcel.jpg', pin: '/assets/images/icons/pin.jpg',
+          delivered: '/assets/images/delivered.jpg', dispatch: '/assets/images/dispatch.jpg'
+        };
+        var icon = icons[Math.floor(Math.random() * icons.length)];
+
+        var item = document.createElement('div');
+        item.className = 'feed-item';
+        item.innerHTML = '<span class="fi"><img src="' + iconImgs[icon] + '" alt=""></span><div class="text">' + text + '<span class="ts">' + timeStr + '</span></div>';
+        feedBody.appendChild(item);
+
+        if (feedBody.children.length > 15) feedBody.removeChild(feedBody.firstChild);
+        feedTime.textContent = timeStr;
+        eventCount++;
+      }
+
+      // ---- animation loop ----
+      var tick = 0;
+      function animate(){
+        tick++;
+
+        vehicles.forEach(function(v){
+          v.progress += v.speed;
+          if (v.progress >= 1){
+            v.progress = 0;
+            var tmp = v.route.from; v.route.from = v.route.to; v.route.to = tmp;
+            var tmpLat = v.route.fl[0]; v.route.fl[0] = v.route.tl[0]; v.route.tl[0] = tmpLat;
+            var tmpLng = v.route.fl[1]; v.route.fl[1] = v.route.tl[1]; v.route.tl[1] = tmpLng;
+            v.statusIdx = Math.floor(Math.random() * statuses.length);
+          }
+          var lat = v.route.fl[0] + (v.route.tl[0] - v.route.fl[0]) * v.progress;
+          var lng = v.route.fl[1] + (v.route.tl[1] - v.route.fl[1]) * v.progress;
+          v.marker.setLatLng([lat, lng]);
+        });
+
+        if (tick % 30 === 0){
+          vehicles.forEach(function(v){
+            var popup = v.marker.getPopup();
+            if (popup){
+              var now = new Date();
+              var ts = pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
+              var s = statuses[v.statusIdx];
+              popup.setContent(
+                '<div class="vehicle-popup">' +
+                  '<div class="vp-header"><span style="width:26px;height:26px;border-radius:50%;background:url(/assets/images/icons/van.jpg) center/cover no-repeat;display:inline-block;flex-shrink:0"></span><span class="vp-id">' + v.id + '</span></div>' +
+                  '<div class="vp-route">' + v.route.from + ' → ' + v.route.to + '</div>' +
+                  '<div class="vp-status"><span class="vp-dot">●</span> ' + s + '</div>' +
+                  '<div class="vp-time">Updated ' + ts + '</div>' +
+                '</div>'
+              );
+            }
+          });
+        }
+
+        if (tick % 60 === 0) addFeedEvent();
+
+        requestAnimationFrame(animate);
+      }
+
+      // ---- initial feed events ----
+      for (var i = 0; i < 4; i++) addFeedEvent();
+
+      // ---- geolocation ----
+      document.getElementById('geoBtn').addEventListener('click', function(){
+        if (!navigator.geolocation){ alert('Geolocation is not supported by your browser.'); return; }
+        navigator.geolocation.getCurrentPosition(
+          function(pos){
+            map.setView([pos.coords.latitude, pos.coords.longitude], 12);
+            L.circleMarker([pos.coords.latitude, pos.coords.longitude], {
+              radius: 8, color: '#2563eb', fillColor: '#3b82f6', fillOpacity: 0.3, weight: 2
+            }).addTo(map).bindPopup('<strong>You are here</strong>').openPopup();
+          },
+          function(){ alert('Unable to retrieve your location.'); }
+        );
+      });
+
+      // ---- start ----
+      setTimeout(function(){ map.invalidateSize(); animate(); }, 500);
+      setTimeout(function(){ map.invalidateSize(); }, 2000);
+
+      // ---- nav toggle ----
+      document.querySelector('.nav-toggle').addEventListener('click', function(){
+        var expanded = this.getAttribute('aria-expanded') === 'true' ? false : true;
+        this.setAttribute('aria-expanded', expanded);
+        this.classList.toggle('active');
+        document.querySelector('.nav-mobile').classList.toggle('open');
+      });
+      document.querySelectorAll('.nav-mobile a').forEach(function(l){
+        l.addEventListener('click', function(){
+          document.querySelector('.nav-toggle').classList.remove('active');
+          document.querySelector('.nav-mobile').classList.remove('open');
+          document.querySelector('.nav-toggle').setAttribute('aria-expanded', 'false');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

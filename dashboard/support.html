@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support — Sharon's Route</title>
+  <link rel="stylesheet" href="../styles/base.css">
+  <style>body{background:var(--cream)}.dash-layout{display:flex;min-height:100vh}.dash-sidebar{width:250px;background:var(--navy);padding:var(--space-6);display:none;flex-direction:column}.dash-sidebar a{color:rgba(255,255,255,0.6);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);font-size:var(--fs-sm);transition:all var(--transition-fast)}.dash-sidebar a:hover,.dash-sidebar a.active{background:rgba(255,255,255,0.1);color:var(--white)}.dash-main{flex:1;padding:var(--space-6)}.ticket-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:var(--space-5);margin-bottom:var(--space-3)}.ticket-card h4{margin-bottom:var(--space-1)}.ticket-card .meta{font-size:var(--fs-sm);color:var(--gray-500)}@media(min-width:768px){.dash-sidebar{display:flex}}.mobile-nav{display:flex;gap:var(--space-2);overflow-x:auto;margin-bottom:var(--space-6)}.mobile-nav a{white-space:nowrap;padding:var(--space-2) var(--space-4);border-radius:var(--radius-full);background:var(--white);font-size:var(--fs-sm);font-weight:500;color:var(--navy);border:1px solid var(--gray-200)}.mobile-nav a.active{background:var(--navy);color:var(--white)}@media(min-width:768px){.mobile-nav{display:none}}</style>
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar">
+      <a href="/" class="logo-dark"><span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="white"/><path d="M6 10l3 3 5-6" stroke="#B4FF39" stroke-width="2"/></svg></span><span class="brand-name">Sharon's</span><span class="brand-route">Route</span></a>
+      <a href="/dashboard">Dashboard</a><a href="/dashboard/book">Book a Shipment</a><a href="/dashboard/shipments">My Shipments</a><a href="/dashboard/wallet">Wallet</a><a href="/dashboard/support" class="active">Support</a><a href="/dashboard/profile">Profile</a>
+      <a href="/" style="margin-top:auto;color:rgba(255,255,255,0.4)" id="logoutBtn">Sign Out</a>
+    </aside>
+    <main class="dash-main">
+      <div class="dash-header"><h1>Support</h1></div>
+      <div class="mobile-nav"><a href="/dashboard">Dashboard</a><a href="/dashboard/book">Book</a><a href="/dashboard/shipments">Shipments</a><a href="/dashboard/wallet">Wallet</a><a href="/dashboard/support" class="active">Support</a></div>
+      <div style="margin-bottom:var(--space-6)"><button class="btn btn-primary" onclick="showNewTicket()">Open New Ticket</button></div>
+      <div id="newTicketForm" style="display:none;background:var(--white);padding:var(--space-6);border-radius:var(--radius-lg);border:1px solid var(--gray-200);margin-bottom:var(--space-6);max-width:500px">
+        <h3 style="margin-bottom:var(--space-4)">New Support Ticket</h3>
+        <div class="form-group"><label class="form-label">Subject</label><input class="form-input" id="ticketSubject"></div>
+        <div class="form-group"><label class="form-label">Message</label><textarea class="form-textarea" id="ticketMessage" rows="4"></textarea></div>
+        <button class="btn btn-primary" onclick="submitTicket()">Submit</button>
+        <button class="btn btn-outline" onclick="document.getElementById('newTicketForm').style.display='none'">Cancel</button>
+      </div>
+      <div id="ticketsList"><p style="color:var(--gray-500)">Loading...</p></div>
+    </main>
+  </div>
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) { window.location.href = '/auth/login'; throw new Error('No auth token'); }
+    const origFetch = window.fetch;
+    window.fetch = function(u, o) { return origFetch(u, o).then(r => { if (r.status === 401) { localStorage.removeItem('token'); window.location.href = '/auth/login'; } return r; }); };
+
+    async function loadTickets() {
+      try {
+        const res = await fetch('/api/support/tickets', { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        const container = document.getElementById('ticketsList');
+        if (!data.tickets || data.tickets.length === 0) {
+          container.innerHTML = '<p style="color:var(--gray-500)">No support tickets yet.</p>'; return;
+        }
+        container.innerHTML = data.tickets.map(t =>
+          `<div class="ticket-card" style="cursor:pointer" onclick="viewTicket(${t.id})"><h4>${t.subject}</h4><div class="meta">${t.status} · ${new Date(t.created_at).toLocaleDateString('en-NG')}</div></div>`
+        ).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    function showNewTicket() { document.getElementById('newTicketForm').style.display = 'block'; }
+
+    async function submitTicket() {
+      const subject = document.getElementById('ticketSubject').value;
+      const message = document.getElementById('ticketMessage').value;
+      if (!subject || !message) { alert('Subject and message are required.'); return; }
+      try {
+        const res = await fetch('/api/support/tickets', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ subject, message })
+        });
+        if (res.ok) {
+          document.getElementById('newTicketForm').style.display = 'none';
+          document.getElementById('ticketSubject').value = '';
+          document.getElementById('ticketMessage').value = '';
+          loadTickets();
+        }
+      } catch (e) { alert('Error creating ticket'); }
+    }
+
+    async function viewTicket(id) {
+      try {
+        const res = await fetch('/api/support/tickets/' + id, { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        if (!res.ok) { alert('Error loading ticket'); return; }
+        const msgs = (data.messages || []).map(m =>
+          `<div style="background:var(--gray-100);padding:var(--space-3);border-radius:var(--radius-md);margin-bottom:var(--space-2)">
+            <strong>${m.is_admin ? 'Support' : 'You'}</strong>
+            <p style="margin:var(--space-1) 0;font-size:var(--fs-sm)">${m.message}</p>
+            <span style="font-size:var(--fs-xs);color:var(--gray-400)">${new Date(m.created_at).toLocaleString('en-NG')}</span>
+          </div>`
+        ).join('') || '<p style="color:var(--gray-500);font-size:var(--fs-sm)">No messages yet.</p>';
+
+        const replyHtml = `<div style="margin-top:var(--space-4)">
+          <textarea id="replyMessage" class="form-textarea" rows="3" placeholder="Type your reply..."></textarea>
+          <button class="btn btn-primary btn-sm mt-2" onclick="replyTicket(${id})">Send Reply</button>
+          <button class="btn btn-outline btn-sm mt-2" onclick="document.getElementById('ticketDetail').style.display='none'">Close</button>
+        </div>`;
+
+        document.getElementById('ticketDetail').innerHTML =
+          `<h3>${data.ticket.subject}</h3>
+           <p style="color:var(--gray-500);font-size:var(--fs-sm);margin-bottom:var(--space-4)">Status: ${data.ticket.status}</p>
+           ${msgs}${data.ticket.status === 'open' ? replyHtml : ''}`;
+        document.getElementById('ticketDetail').style.display = 'block';
+        document.getElementById('ticketDetail').scrollIntoView({ behavior: 'smooth' });
+      } catch (e) { console.error(e); }
+    }
+
+    async function replyTicket(id) {
+      const message = document.getElementById('replyMessage').value;
+      if (!message) { alert('Message is required.'); return; }
+      try {
+        const res = await fetch('/api/support/tickets/' + id + '/messages', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ message })
+        });
+        if (res.ok) {
+          document.getElementById('replyMessage').value = '';
+          viewTicket(id);
+        } else { alert('Error sending reply'); }
+      } catch (e) { alert('Connection error'); }
+    }
+
+    loadTickets();
+    document.getElementById('logoutBtn').addEventListener('click', function(e) { e.preventDefault(); localStorage.removeItem('token'); window.location.href = '/'; });
+  </script>
+  <div id="ticketDetail" style="display:none;margin-top:var(--space-6);background:var(--white);padding:var(--space-6);border-radius:var(--radius-lg);border:1px solid var(--gray-200);max-width:600px"></div>
+</body>
+</html>

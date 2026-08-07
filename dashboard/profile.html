@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile — Sharon's Route</title>
+  <link rel="stylesheet" href="../styles/base.css">
+  <style>body{background:var(--cream)}.dash-layout{display:flex;min-height:100vh}.dash-sidebar{width:250px;background:var(--navy);padding:var(--space-6);display:none;flex-direction:column}.dash-sidebar a{color:rgba(255,255,255,0.6);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);font-size:var(--fs-sm);transition:all var(--transition-fast)}.dash-sidebar a:hover,.dash-sidebar a.active{background:rgba(255,255,255,0.1);color:var(--white)}.dash-main{flex:1;padding:var(--space-6)}.profile-card{background:var(--white);border-radius:var(--radius-xl);padding:var(--space-8);border:1px solid var(--gray-200);max-width:600px}@media(min-width:768px){.dash-sidebar{display:flex}}.mobile-nav{display:flex;gap:var(--space-2);overflow-x:auto;margin-bottom:var(--space-6)}.mobile-nav a{white-space:nowrap;padding:var(--space-2) var(--space-4);border-radius:var(--radius-full);background:var(--white);font-size:var(--fs-sm);font-weight:500;color:var(--navy);border:1px solid var(--gray-200)}.mobile-nav a.active{background:var(--navy);color:var(--white)}@media(min-width:768px){.mobile-nav{display:none}}</style>
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar">
+      <a href="/" class="logo-dark"><span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="white"/><path d="M6 10l3 3 5-6" stroke="#B4FF39" stroke-width="2"/></svg></span><span class="brand-name">Sharon's</span><span class="brand-route">Route</span></a>
+      <a href="/dashboard">Dashboard</a><a href="/dashboard/book">Book a Shipment</a><a href="/dashboard/shipments">My Shipments</a><a href="/dashboard/wallet">Wallet</a><a href="/dashboard/support">Support</a><a href="/dashboard/profile" class="active">Profile</a>
+      <a href="/" style="margin-top:auto;color:rgba(255,255,255,0.4)" id="logoutBtn">Sign Out</a>
+    </aside>
+    <main class="dash-main">
+      <div class="dash-header"><h1>Profile</h1></div>
+      <div class="mobile-nav"><a href="/dashboard">Dashboard</a><a href="/dashboard/book">Book</a><a href="/dashboard/shipments">Shipments</a><a href="/dashboard/wallet">Wallet</a><a href="/dashboard/support">Support</a><a href="/dashboard/profile" class="active">Profile</a></div>
+      <div class="profile-card">
+        <h3 style="margin-bottom:var(--space-6)">Personal Information</h3>
+        <div class="form-group"><label class="form-label">First Name</label><input class="form-input" id="firstName"></div>
+        <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="lastName"></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="email" disabled style="background:var(--gray-100)"></div>
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-input" type="tel" id="phone"></div>
+        <h3 style="margin:var(--space-6) 0 var(--space-4)">Notification Preferences</h3>
+        <label style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3);cursor:pointer"><input type="checkbox" id="notifSms" checked> SMS Updates</label>
+        <label style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3);cursor:pointer"><input type="checkbox" id="notifWhatsapp" checked> WhatsApp Updates</label>
+        <label style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-6);cursor:pointer"><input type="checkbox" id="notifEmail" checked> Email Updates</label>
+        <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+      </div>
+    </main>
+  </div>
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) { window.location.href = '/auth/login'; throw new Error('No auth token'); }
+    const origFetch = window.fetch;
+    window.fetch = function(u, o) { return origFetch(u, o).then(r => { if (r.status === 401) { localStorage.removeItem('token'); window.location.href = '/auth/login'; } return r; }); };
+
+    async function loadProfile() {
+      try {
+        const res = await fetch('/api/profile', { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        if (res.ok && data.user) {
+          document.getElementById('firstName').value = data.user.firstName || '';
+          document.getElementById('lastName').value = data.user.lastName || '';
+          document.getElementById('email').value = data.user.email || '';
+          document.getElementById('phone').value = data.user.phone || '';
+          const prefs = data.user.notificationPreferences || {};
+          if (prefs.sms !== undefined) document.getElementById('notifSms').checked = prefs.sms;
+          if (prefs.whatsapp !== undefined) document.getElementById('notifWhatsapp').checked = prefs.whatsapp;
+          if (prefs.email !== undefined) document.getElementById('notifEmail').checked = prefs.email;
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    async function saveProfile() {
+      const payload = {
+        firstName: document.getElementById('firstName').value,
+        lastName: document.getElementById('lastName').value,
+        phone: document.getElementById('phone').value,
+        notifications: {
+          sms: document.getElementById('notifSms').checked,
+          whatsapp: document.getElementById('notifWhatsapp').checked,
+          email: document.getElementById('notifEmail').checked
+        }
+      };
+      try {
+        const res = await fetch('/api/profile', {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) { alert('Profile updated successfully.'); }
+        else { const d = await res.json(); alert(d.error || 'Update failed'); }
+      } catch (e) { alert('Connection error'); }
+    }
+
+    loadProfile();
+    document.getElementById('logoutBtn').addEventListener('click', function(e) { e.preventDefault(); localStorage.removeItem('token'); window.location.href = '/'; });
+  </script>
+</body>
+</html>

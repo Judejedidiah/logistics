@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Sharon's Route</title>
+  <link rel="stylesheet" href="../styles/base.css">
+  <style>
+    body{background:var(--cream)}
+    .dash-layout{display:flex;min-height:100vh}
+    .dash-sidebar{width:250px;background:var(--navy);padding:var(--space-6);display:none;flex-direction:column}
+    .dash-sidebar a{color:rgba(255,255,255,0.6);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);font-size:var(--fs-sm);font-weight:500;transition:all var(--transition-fast)}
+    .dash-sidebar a:hover,.dash-sidebar a.active{background:rgba(255,255,255,0.1);color:var(--white)}
+    .dash-sidebar .logo-dark{margin-bottom:var(--space-8)}
+    .dash-main{flex:1;padding:var(--space-6)}
+    .dash-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-8)}
+    .dash-header h1{font-size:var(--fs-2xl)}
+    .stat-cards{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:var(--space-8)}
+    .stat-card{background:var(--white);border-radius:var(--radius-lg);padding:var(--space-5);border:1px solid var(--gray-200)}
+    .stat-card .num{font-size:var(--fs-3xl);font-weight:800;font-family:var(--font-heading);color:var(--orange)}
+    .stat-card .label{font-size:var(--fs-xs);color:var(--gray-500);text-transform:uppercase;letter-spacing:0.05em;font-weight:600}
+    .quick-links{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+    .quick-link{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:var(--space-5);text-decoration:none;color:inherit;transition:box-shadow var(--transition-base)}
+    .quick-link:hover{box-shadow:var(--shadow-md)}
+    .quick-link h3{font-size:var(--fs-base);margin-bottom:var(--space-1);display:flex;align-items:center;gap:10px}
+    .quick-link .ql-img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--gray-100);flex-shrink:0}
+    .quick-link p{font-size:var(--fs-sm);color:var(--gray-500);margin:0;padding-left:46px}
+    @media(min-width:768px){.dash-sidebar{display:flex}}
+    .mobile-nav{display:flex;gap:var(--space-2);overflow-x:auto;margin-bottom:var(--space-6);padding-bottom:var(--space-2)}
+    .mobile-nav a{white-space:nowrap;padding:var(--space-2) var(--space-4);border-radius:var(--radius-full);background:var(--white);font-size:var(--fs-sm);font-weight:500;color:var(--navy);border:1px solid var(--gray-200)}
+    .mobile-nav a.active{background:var(--navy);color:var(--white);border-color:var(--navy)}
+    @media(min-width:768px){.mobile-nav{display:none}}
+  </style>
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar">
+      <a href="/" class="logo-dark"><span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="white"/><path d="M6 10l3 3 5-6" stroke="#B4FF39" stroke-width="2"/></svg></span><span class="brand-name">Sharon's</span><span class="brand-route">Route</span></a>
+      <a href="/dashboard" class="active">Dashboard</a>
+      <a href="/dashboard/book">Book a Shipment</a>
+      <a href="/dashboard/shipments">My Shipments</a>
+      <a href="/dashboard/wallet">Wallet</a>
+      <a href="/dashboard/support">Support</a>
+      <a href="/dashboard/profile">Profile</a>
+      <a href="/" style="margin-top:auto;color:rgba(255,255,255,0.4)" id="logoutBtn">Sign Out</a>
+    </aside>
+    <main class="dash-main">
+      <div class="dash-header">
+        <h1>Dashboard</h1>
+        <span style="font-size:var(--fs-sm);color:var(--gray-500)" id="userName">Loading...</span>
+      </div>
+      <div class="mobile-nav">
+        <a href="/dashboard" class="active">Dashboard</a>
+        <a href="/dashboard/book">Book</a>
+        <a href="/dashboard/shipments">Shipments</a>
+        <a href="/dashboard/wallet">Wallet</a>
+        <a href="/dashboard/support">Support</a>
+      </div>
+      <div class="stat-cards">
+        <div class="stat-card"><div class="num" id="activeShipments">0</div><div class="label">Active Shipments</div></div>
+        <div class="stat-card"><div class="num" id="totalShipments">0</div><div class="label">Total Shipments</div></div>
+        <div class="stat-card"><div class="num" id="walletBalance">₦0</div><div class="label">Wallet Balance</div></div>
+        <div class="stat-card"><div class="num" id="openTickets">0</div><div class="label">Open Tickets</div></div>
+      </div>
+      <h2 style="font-size:var(--fs-xl);margin-bottom:var(--space-4)">Quick Actions</h2>
+      <div class="quick-links">
+        <a href="/dashboard/book" class="quick-link"><h3><img class="ql-img" src="/assets/images/icons/parcel.jpg" alt="">Book a Shipment</h3><p>Create a new delivery order</p></a>
+        <a href="/dashboard/shipments" class="quick-link"><h3><img class="ql-img" src="/assets/images/tracking.jpg" alt="">View Shipments</h3><p>Track all your orders</p></a>
+        <a href="/dashboard/wallet" class="quick-link"><h3><img class="ql-img" src="/assets/images/icons/wallet.jpg" alt="">Fund Wallet</h3><p>Add money to your wallet</p></a>
+        <a href="/dashboard/support" class="quick-link"><h3><img class="ql-img" src="/assets/images/icons/headset.jpg" alt="">Get Help</h3><p>Contact support team</p></a>
+      </div>
+    </main>
+  </div>
+  <script>
+    const origFetch = window.fetch;
+    window.fetch = function(u, o) { return origFetch(u, o).then(r => { if (r.status === 401) { localStorage.removeItem('token'); window.location.href = '/auth/login'; } return r; }); };
+
+    async function loadDashboard() {
+      const token = localStorage.getItem('token');
+      if (!token) { window.location.href = '/auth/login'; return; }
+      try {
+        const res = await fetch('/api/shipments', { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        document.getElementById('totalShipments').textContent = data.shipments.length;
+        document.getElementById('activeShipments').textContent = data.shipments.filter(s => !['delivered','failed','cancelled'].includes(s.status)).length;
+      } catch (e) { console.error(e); }
+
+      try {
+        const res = await fetch('/api/wallet', { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        if (res.ok) document.getElementById('walletBalance').textContent = '₦' + Number(data.wallet.balance).toLocaleString();
+      } catch (e) { console.error(e); }
+
+      try {
+        const res = await fetch('/api/support/tickets', { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        if (res.ok) document.getElementById('openTickets').textContent = data.tickets.filter(t => t.status === 'open').length;
+      } catch (e) { console.error(e); }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      localStorage.removeItem('token');
+      window.location.href = '/';
+    });
+
+    loadDashboard();
+  </script>
+</body>
+</html>

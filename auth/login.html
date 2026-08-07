@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Sharon's Route</title>
+  <link rel="stylesheet" href="../styles/base.css">
+  <style>
+    .auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--cream);padding:var(--space-4)}
+    .auth-card{width:100%;max-width:420px;background:var(--white);border-radius:var(--radius-xl);padding:var(--space-8);box-shadow:var(--shadow-lg)}
+    .auth-card .logo-light{margin-bottom:var(--space-8);justify-content:center}
+    .auth-card h1{font-size:var(--fs-2xl);text-align:center;margin-bottom:var(--space-2)}
+    .auth-card .subtitle{text-align:center;color:var(--gray-500);font-size:var(--fs-sm);margin-bottom:var(--space-8)}
+    .auth-error{background:#fef2f2;color:#dc2626;padding:var(--space-3);border-radius:var(--radius-md);font-size:var(--fs-sm);margin-bottom:var(--space-4);display:none}
+    .auth-footer{text-align:center;margin-top:var(--space-6);font-size:var(--fs-sm);color:var(--gray-500)}
+    .google-wrap{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);margin-bottom:var(--space-6)}
+    .google-divider{display:flex;align-items:center;gap:var(--space-3);width:100%;color:var(--gray-400);font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:0.05em}
+    .google-divider::before,.google-divider::after{content:'';flex:1;height:1px;background:var(--gray-200)}
+    #googleButton{min-height:44px}
+  </style>
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <a href="/" class="logo-light" aria-label="Sharon's Route home">
+        <span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#0B1F3A"/><path d="M6 10l3 3 5-6" stroke="white" stroke-width="2"/></svg></span>
+        <span class="brand-name">Sharon's</span><span class="brand-route">Route</span>
+      </a>
+      <h1>Welcome back</h1>
+      <p class="subtitle">Sign in to your account to manage shipments and more.</p>
+      <div class="auth-error" id="authError"></div>
+      <div class="google-wrap" id="googleWrap" hidden>
+        <div id="googleButton"></div>
+        <div class="google-divider">or</div>
+      </div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-input" type="email" id="email" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-input" type="password" id="password" required autocomplete="current-password">
+        </div>
+        <div class="flex-between mb-6" style="flex-wrap:wrap;gap:var(--space-2)">
+          <label style="font-size:var(--fs-sm);display:flex;align-items:center;gap:var(--space-2);cursor:pointer">
+            <input type="checkbox" checked> Remember me
+          </label>
+          <a href="/auth/reset-password" style="font-size:var(--fs-sm)">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Sign In</button>
+      </form>
+      <p class="auth-footer">Don't have an account? <a href="/auth/signup">Sign up</a></p>
+    </div>
+  </div>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const errorEl = document.getElementById('authError');
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) { errorEl.textContent = data.error; errorEl.style.display = 'block'; return; }
+        localStorage.setItem('token', data.token);
+        const role = data.user && data.user.role;
+        window.location.href = (role === 'admin' || role === 'ops') ? '/okehie' : '/dashboard';
+      } catch (err) {
+        errorEl.textContent = 'Connection error. Please try again.';
+        errorEl.style.display = 'block';
+      }
+    });
+
+    async function handleGoogleCredential(response) {
+      const errorEl = document.getElementById('authError');
+      try {
+        const res = await fetch('/api/auth/google', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ credential: response.credential })
+        });
+        const data = await res.json();
+        if (!res.ok) { errorEl.textContent = data.error; errorEl.style.display = 'block'; return; }
+        localStorage.setItem('token', data.token);
+        const role = data.user && data.user.role;
+        window.location.href = (role === 'admin' || role === 'ops') ? '/okehie' : '/dashboard';
+      } catch (err) {
+        errorEl.textContent = 'Google sign-in failed. Please try again.';
+        errorEl.style.display = 'block';
+      }
+    }
+
+    (async function initGoogle() {
+      try {
+        const res = await fetch('/api/auth/google/config');
+        if (!res.ok) return;
+        const { clientId } = await res.json();
+        if (!clientId) return;
+        const s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true;
+        s.onload = () => {
+          google.accounts.id.initialize({
+            client_id: clientId,
+            callback: handleGoogleCredential,
+            auto_select: false
+          });
+          google.accounts.id.renderButton(
+            document.getElementById('googleButton'),
+            { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: 380 }
+          );
+          document.getElementById('googleWrap').hidden = false;
+        };
+        document.head.appendChild(s);
+      } catch (err) {
+        // Google sign-in unavailable; email/password form remains.
+      }
+    })();
+  </script>
+</body>
+</html>

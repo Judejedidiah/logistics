@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sharon's Route — Nigerian Logistics & Delivery Services</title>
+  <meta name="description" content="Sharon's Route provides reliable last-mile delivery, ecommerce fulfillment, warehousing, and freight haulage across Nigeria.">
+<link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 85vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      background: var(--navy);
+    }
+
+    .hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(11,31,58,0.92) 0%, rgba(11,31,58,0.7) 100%);
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      color: var(--white);
+      max-width: 640px;
+      padding: var(--space-12) 0;
+    }
+
+    .hero-content h1 {
+      color: var(--white);
+      font-size: var(--fs-4xl);
+      margin-bottom: var(--space-4);
+    }
+
+    .hero-content h1 span {
+      color: var(--lime);
+    }
+
+    .hero-content p {
+      font-size: var(--fs-lg);
+      color: rgba(255,255,255,0.8);
+      margin-bottom: var(--space-8);
+      line-height: var(--lh-relaxed);
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+    }
+
+    @media (min-width: 768px) {
+      .hero-content h1 { font-size: var(--fs-6xl); }
+    }
+
+    /* Hero */
+
+    /* Stats Bar */
+    .stats-bar {
+      background: var(--cream);
+      padding: var(--space-12) 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-8);
+      text-align: center;
+    }
+
+    .stat-number {
+      font-family: var(--font-heading);
+      font-size: var(--fs-4xl);
+      font-weight: 800;
+      color: var(--orange);
+    }
+
+    .stat-label {
+      font-size: var(--fs-sm);
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    @media (min-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    /* Services section */
+    .services-grid {
+      display: grid;
+      gap: var(--space-6);
+    }
+
+    @media (min-width: 640px) { .services-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .services-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    /* How it works */
+    .how-grid {
+      display: grid;
+      gap: var(--space-10);
+    }
+
+    @media (min-width: 640px) { .how-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .how-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .how-card {
+      text-align: center;
+      padding: var(--space-8);
+    }
+
+    .how-card h3 {
+      font-size: var(--fs-xl);
+      margin-bottom: var(--space-3);
+    }
+
+    .how-card p {
+      color: var(--gray-500);
+      font-size: var(--fs-sm);
+    }
+
+    /* Coverage Map — Real-time */
+    .coverage-wrap {
+      display: grid;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    @media (min-width: 768px) {
+      .coverage-wrap { grid-template-columns: 1fr 320px; }
+    }
+
+    .coverage-map {
+      height: 400px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--gray-200);
+      position: relative;
+    }
+
+    @media (min-width: 768px) {
+      .coverage-map { height: 500px; }
+    }
+
+    /* Live Badge */
+    .map-live-badge {
+      position: absolute;
+      top: var(--space-4);
+      left: var(--space-4);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      background: rgba(11,31,58,0.85);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-full);
+      font-family: var(--font-heading);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--white);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+      -webkit-user-select: none; /* Safari 3+, iOS 3+ */
+      user-select: none;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: live-pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes live-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+
+    .live-count {
+      color: var(--lime);
+    }
+
+    /* Geo Button */
+    .map-geo-btn {
+      position: absolute;
+      bottom: 100px;
+      right: var(--space-4);
+      z-index: 1000;
+      width: 38px;
+      height: 38px;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      background: var(--white) url('/assets/images/icons/pin.jpg') center/cover no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition: all var(--transition-fast);
+      font-size: 16px;
+      line-height: 1;
+      color: var(--navy);
+    }
+
+    .map-geo-btn:hover {
+      border-color: var(--orange);
+    }
+
+    .map-geo-btn.locating {
+      animation: btn-spin 0.8s linear infinite;
+      border-color: var(--orange);
+    }
+
+    @keyframes btn-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Layer Toggle Button */
+    .map-layer-toggle {
+      position: absolute;
+      bottom: 100px;
+      left: var(--space-4);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 14px;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      background: var(--white);
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition: all var(--transition-fast);
+      font-family: var(--font-heading);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--navy);
+    }
+
+    .map-layer-toggle .lt-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gray-200);
+      background: url('/assets/images/icons/satellite.jpg') center/cover no-repeat;
+      flex-shrink: 0;
+    }
+
+    .map-layer-toggle:hover {
+      background: var(--cream);
+      border-color: var(--orange);
+      color: var(--orange);
+    }
+
+    .map-layer-toggle.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: var(--white);
+    }
+
+    .map-layer-toggle.active .lt-thumb {
+      border-color: rgba(255,255,255,0.5);
+    }
+
+    .map-layer-toggle.active:hover {
+      color: var(--lime);
+    }
+
+    /* Vehicle Marker */
+    .vehicle-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.3));
+      transition: transform 0.3s ease;
+    }
+
+    .vehicle-marker.bike {
+      color: var(--orange);
+    }
+
+    .vehicle-marker.truck {
+      color: var(--navy);
+    }
+
+    .vehicle-marker.bounce {
+      animation: marker-bounce 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes marker-bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-4px); }
+    }
+
+    .vehicle-marker .marker-ring {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--orange);
+      opacity: 0.3;
+      animation: ring-expand 1.5s ease-out infinite;
+    }
+
+    .vehicle-marker.truck .marker-ring {
+      border-color: var(--navy);
+    }
+
+    @keyframes ring-expand {
+      0% { transform: scale(0.8); opacity: 0.5; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    /* Live Feed Panel */
+    .live-feed {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 500px;
+    }
+
+    .live-feed-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--gray-200);
+      background: var(--cream);
+    }
+
+    .live-feed-header h3 {
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .live-feed-header h3 .small-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      animation: live-pulse 1.5s ease-in-out infinite;
+    }
+
+    .live-feed-header .feed-count {
+      font-size: var(--fs-xs);
+      color: var(--gray-400);
+      font-weight: 600;
+    }
+
+    .live-feed-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .live-feed-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      background: var(--gray-50);
+      font-size: var(--fs-sm);
+      animation: feed-slide 0.4s ease-out;
+      transition: background var(--transition-fast);
+    }
+
+    .live-feed-item:hover {
+      background: var(--cream);
+    }
+
+    .live-feed-item.new-item {
+      border-left: 3px solid var(--orange);
+    }
+
+    @keyframes feed-slide {
+      from { opacity: 0; transform: translateX(16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .feed-item-icon {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      border: 2px solid var(--white);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .feed-item-icon.picked { background-image: url('/assets/images/dispatch.jpg'); }
+    .feed-item-icon.transit { background-image: url('/assets/images/icons/truck.jpg'); }
+    .feed-item-icon.delivered { background-image: url('/assets/images/delivered.jpg'); }
+    .feed-item-icon.booked { background-image: url('/assets/images/icons/parcel.jpg'); }
+
+    .feed-item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .feed-item-body .feed-title {
+      font-weight: 600;
+      color: var(--gray-800);
+      margin-bottom: 1px;
+    }
+
+    .feed-item-body .feed-desc {
+      color: var(--gray-500);
+      font-size: var(--fs-xs);
+      margin: 0;
+    }
+
+    .feed-item-time {
+      flex-shrink: 0;
+      font-size: 10px;
+      color: var(--gray-400);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .feed-empty {
+      padding: var(--space-8);
+      text-align: center;
+      color: var(--gray-400);
+      font-size: var(--fs-sm);
+    }
+
+    /* Status pills in feed */
+    .feed-status {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .feed-status.booked { background: var(--cream); color: var(--navy-mid); }
+    .feed-status.picked { background: rgba(255,107,0,0.12); color: var(--orange); }
+    .feed-status.transit { background: rgba(11,31,58,0.08); color: var(--navy); }
+    .feed-status.delivered { background: rgba(34,197,94,0.12); color: #22c55e; }
+
+    /* Leaflet overrides */
+    .leaflet-popup-content-wrapper {
+      border-radius: var(--radius-lg);
+      font-family: var(--font-body);
+    }
+
+    .leaflet-popup-content { margin: var(--space-4); }
+    .leaflet-popup-content h3 { font-size: var(--fs-base); }
+    .leaflet-popup-content p { font-size: var(--fs-sm); color: var(--gray-500); margin: 0; }
+
+    .leaflet-control-zoom a {
+      color: var(--navy) !important;
+    }
+
+    /* CTA */
+    .cta-section {
+      background: var(--navy);
+      padding: var(--space-16) 0;
+      text-align: center;
+    }
+
+    .cta-section h2 {
+      color: var(--white);
+      font-size: var(--fs-3xl);
+      margin-bottom: var(--space-4);
+    }
+
+    .cta-section p {
+      color: rgba(255,255,255,0.7);
+      max-width: 500px;
+      margin: 0 auto var(--space-8);
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--navy);
+      color: rgba(255,255,255,0.7);
+      padding: var(--space-16) 0 var(--space-8);
+    }
+
+    .footer-grid {
+      display: grid;
+      gap: var(--space-10);
+    }
+
+    @media (min-width: 640px) { .footer-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .footer-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .footer h4 {
+      color: var(--white);
+      font-size: var(--fs-base);
+      margin-bottom: var(--space-4);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .footer a {
+      color: rgba(255,255,255,0.6);
+      font-size: var(--fs-sm);
+      display: block;
+      padding: var(--space-1) 0;
+      transition: color var(--transition-fast);
+    }
+
+    .footer a:hover { color: var(--lime); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: var(--space-8);
+      margin-top: var(--space-12);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      text-align: center;
+      font-size: var(--fs-sm);
+    }
+
+    @media (min-width: 768px) {
+      .footer-bottom { flex-direction: row; justify-content: space-between; }
+    }
+
+    /* Leaflet overrides */
+    .leaflet-popup-content-wrapper {
+      border-radius: var(--radius-lg);
+      font-family: var(--font-body);
+    }
+
+    .leaflet-popup-content { margin: var(--space-4); }
+    .leaflet-popup-content h3 { font-size: var(--fs-base); }
+    .leaflet-popup-content p { font-size: var(--fs-sm); color: var(--gray-500); margin: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="container nav-inner">
+      <a href="/" class="logo-light" aria-label="Sharon's Route home">
+        <span class="logo-mark">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="10" cy="10" r="10" fill="#0B1F3A"/>
+            <path d="M6 10l3 3 5-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">Sharon's</span>
+        <span class="brand-route">Route</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/services">Services</a></li>
+        <li><a href="/track">Track</a></li>
+        <li><a href="/quote">Get a Quote</a></li>
+        <li><a href="/coverage">Coverage</a></li>
+        <li><a href="/contact">Contact</a></li>
+        <li><a href="/auth/login" class="btn btn-primary btn-sm">Sign In</a></li>
+      </ul>
+
+      <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <div class="nav-mobile" role="menu">
+      <a href="/services" role="menuitem">Services</a>
+      <a href="/track" role="menuitem">Track Shipment</a>
+      <a href="/quote" role="menuitem">Get a Quote</a>
+      <a href="/coverage" role="menuitem">Coverage</a>
+      <a href="/about" role="menuitem">About Us</a>
+      <a href="/blog" role="menuitem">Blog</a>
+      <a href="/careers" role="menuitem">Careers</a>
+      <a href="/contact" role="menuitem">Contact</a>
+      <a href="/faq" role="menuitem">FAQ</a>
+      <a href="/auth/login" class="btn btn-primary mt-6" role="menuitem">Sign In</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+      <span class="pill pill-lime mb-4">Trusted Lagos Carrier</span>
+      <h1>Moving Nigeria <span>Forward</span>, One Delivery at a Time</h1>
+      <p>Reliable last-mile delivery, ecommerce fulfillment, warehousing, and freight haulage across all 36 states — powered by logistics experts who understand Nigerian roads.</p>
+      <div class="hero-buttons">
+        <a href="/quote" class="btn btn-primary">Get a Quote</a>
+        <a href="/track" class="btn btn-outline-dark">Track Shipment</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats-bar">
+    <div class="container">
+      <div class="stats-grid">
+        <div>
+          <div class="stat-number" data-count="5000">0</div>
+          <div class="stat-label">Deliveries</div>
+        </div>
+        <div>
+          <div class="stat-number" data-count="36">0</div>
+          <div class="stat-label">States Covered</div>
+        </div>
+        <div>
+          <div class="stat-number" data-count="99">0</div>
+          <div class="stat-label">% On-Time</div>
+        </div>
+        <div>
+          <div class="stat-number" data-count="2000">0</div>
+          <div class="stat-label">Happy Clients</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="section" id="services">
+    <div class="container">
+      <h2 class="section-title">Our Services</h2>
+      <p class="section-subtitle">End-to-end logistics solutions tailored for Nigerian businesses of every size.</p>
+      <div class="services-grid">
+        <a href="/services/last-mile-delivery" class="service-card">
+          <div class="service-card-icon"><img src="/assets/images/last-mile-delivery.jpg" alt="Last-Mile Delivery"></div>
+          <h3>Last-Mile Delivery</h3>
+          <p>Same-day and next-day delivery to any address in Lagos, Abuja, Port Harcourt, and beyond.</p>
+          <span class="pill pill-orange">Learn More</span>
+        </a>
+        <a href="/services/ecommerce-fulfillment" class="service-card">
+          <div class="service-card-icon"><img src="/assets/images/ecommerce-fulfillment.jpg" alt="Ecommerce Fulfillment"></div>
+          <h3>Ecommerce Fulfillment</h3>
+          <p>Pick, pack, and ship for online stores. Integrates with your shopping platform.</p>
+          <span class="pill pill-orange">Learn More</span>
+        </a>
+        <a href="/services/warehousing" class="service-card">
+          <div class="service-card-icon"><img src="/assets/images/warehousing.jpg" alt="Warehousing"></div>
+          <h3>Warehousing</h3>
+          <p>Secure storage across strategic hubs in Lagos, Abuja, and the East. Climate-controlled options available.</p>
+          <span class="pill pill-orange">Learn More</span>
+        </a>
+        <a href="/services/freight-haulage" class="service-card">
+          <div class="service-card-icon"><img src="/assets/images/freight-haulage.jpg" alt="Freight Haulage"></div>
+          <h3>Freight Haulage</h3>
+          <p>Full truckload and less-than-truckload freight across all major Nigerian transport corridors.</p>
+          <span class="pill pill-orange">Learn More</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="section bg-cream">
+    <div class="container">
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-subtitle">From pickup to delivery, we make logistics simple.</p>
+      <div class="how-grid">
+        <div class="how-card">
+          <div class="how-card-icon"><img src="/assets/images/request-quote.jpg" alt="Request a Quote"></div>
+          <h3>Request a Quote</h3>
+          <p>Tell us about your shipment — weight, type, pickup and dropoff locations. Get an instant estimate.</p>
+        </div>
+        <div class="how-card">
+          <div class="how-card-icon"><img src="/assets/images/map-pin.jpg" alt="We Pick Up"></div>
+          <h3>We Pick Up</h3>
+          <p>Our rider arrives at your location within your chosen window. We handle the packing and labeling.</p>
+        </div>
+        <div class="how-card">
+          <div class="how-card-icon"><img src="/assets/images/tracking.jpg" alt="Real-Time Tracking"></div>
+          <h3>Real-Time Tracking</h3>
+          <p>Follow your shipment from pickup to dropoff with live status updates via SMS and WhatsApp.</p>
+        </div>
+        <div class="how-card">
+          <div class="how-card-icon"><img src="/assets/images/delivered.jpg" alt="Delivered Safely"></div>
+          <h3>Delivered Safely</h3>
+          <p>Recipient confirms receipt. You get notified. If anything goes wrong, we make it right.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Coverage Map -->
+  <section class="section" id="coverage">
+    <div class="container">
+      <h2 class="section-title">Real-Time Coverage</h2>
+      <p class="section-subtitle">Live tracking of active deliveries across Nigeria. <span class="live-count" style="color:var(--orange);font-weight:700;">12 vehicles on the road</span></p>
+    </div>
+    <div class="container">
+      <div class="coverage-wrap">
+        <div class="coverage-map" id="coverageMap" role="application" aria-label="Nigeria coverage map showing service hubs and delivery routes">
+          <div class="map-live-badge">
+            <span class="live-dot"></span>
+            Live &middot; <span class="live-count" id="liveVehicleCount">12</span>
+          </div>
+          <button class="map-geo-btn" id="geoLocateBtn" title="Show my location" aria-label="Show my location on map"></button>
+          <button class="map-layer-toggle" id="layerToggleBtn" title="Toggle satellite view" aria-label="Toggle satellite view" aria-pressed="false"><span class="lt-thumb"></span> Satellite</button>
+        </div>
+        <aside class="live-feed" aria-label="Live delivery feed">
+          <div class="live-feed-header">
+            <h3><span class="small-dot"></span> Live Feed</h3>
+            <span class="feed-count" id="feedCount">12 updates</span>
+          </div>
+          <div class="live-feed-items" id="liveFeedItems">
+            <div class="feed-empty">Waiting for live updates&hellip;</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <h2>Ready to Move Your Business Forward?</h2>
+      <p>Get a quote in under 2 minutes. No account needed.</p>
+      <a href="/quote" class="btn btn-primary btn-lg">Get a Free Quote</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="/" class="logo-dark" aria-label="Sharon's Route home">
+            <span class="logo-mark">
+              <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="10" cy="10" r="10" fill="white"/>
+                <path d="M6 10l3 3 5-6" stroke="#B4FF39" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="brand-name">Sharon's</span>
+            <span class="brand-route">Route</span>
+          </a>
+          <p style="margin-top:var(--space-4);font-size:var(--fs-sm);">Reliable logistics across Nigeria.</p>
+        </div>
+        <div>
+          <h4>Services</h4>
+          <a href="/services/last-mile-delivery">Last-Mile Delivery</a>
+          <a href="/services/ecommerce-fulfillment">Ecommerce Fulfillment</a>
+          <a href="/services/warehousing">Warehousing</a>
+          <a href="/services/freight-haulage">Freight Haulage</a>
+        </div>
+        <div>
+          <h4>Company</h4>
+          <a href="/about">About Us</a>
+          <a href="/blog">Blog</a>
+          <a href="/careers">Careers</a>
+          <a href="/contact">Contact</a>
+          <a href="/faq">FAQ</a>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <a href="/terms">Terms of Service</a>
+          <a href="/privacy">Privacy Policy</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Sharon's Route. All rights reserved.</span>
+        <span>RC 0000000</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Mobile nav toggle
+    const navToggle = document.querySelector('.nav-toggle');
+    const navMobile = document.querySelector('.nav-mobile');
+
+    navToggle.addEventListener('click', () => {
+      const expanded = navToggle.getAttribute('aria-expanded') === 'true' ? false : true;
+      navToggle.setAttribute('aria-expanded', expanded);
+      navToggle.classList.toggle('active');
+      navMobile.classList.toggle('open');
+    });
+
+    // Close mobile nav on link click
+    navMobile.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navToggle.classList.remove('active');
+        navMobile.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // Hero canvas animation
+    (function() {
+      const canvas = document.getElementById('heroCanvas');
+      const ctx = canvas.getContext('2d');
+      let animationFrame;
+      let particles = [];
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width * window.devicePixelRatio;
+        canvas.height = rect.height * window.devicePixelRatio;
+        ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+        canvas.style.width = rect.width + 'px';
+        canvas.style.height = rect.height + 'px';
+      }
+
+      function createParticles(count) {
+        particles = [];
+        const w = canvas.width / window.devicePixelRatio;
+        const h = canvas.height / window.devicePixelRatio;
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: (Math.random() - 0.5) * 0.5,
+            r: Math.random() * 2 + 0.5,
+            opacity: Math.random() * 0.5 + 0.1
+          });
+        }
+      }
+
+      function draw() {
+        const w = canvas.width / window.devicePixelRatio;
+        const h = canvas.height / window.devicePixelRatio;
+        ctx.clearRect(0, 0, w, h);
+
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0) p.x = w;
+          if (p.x > w) p.x = 0;
+          if (p.y < 0) p.y = h;
+          if (p.y > h) p.y = 0;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(180, 255, 57, ${p.opacity})`;
+          ctx.fill();
+        });
+
+        // Draw lines between nearby particles
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 150) {
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.strokeStyle = `rgba(180, 255, 57, ${0.05 * (1 - dist / 150)})`;
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
+          }
+        }
+
+        if (!prefersReduced) {
+          animationFrame = requestAnimationFrame(draw);
+        }
+      }
+
+      function init() {
+        resize();
+        const count = Math.min(Math.floor((canvas.width / window.devicePixelRatio) * (canvas.height / window.devicePixelRatio) / 8000), 80);
+        createParticles(count);
+        draw();
+      }
+
+      window.addEventListener('resize', () => {
+        resize();
+        const count = Math.min(Math.floor((canvas.width / window.devicePixelRatio) * (canvas.height / window.devicePixelRatio) / 8000), 80);
+        createParticles(count);
+      });
+
+      if (!prefersReduced) {
+        init();
+      } else {
+        resize();
+        // Draw static frame
+        const count = Math.min(Math.floor((canvas.width / window.devicePixelRatio) * (canvas.height / window.devicePixelRatio) / 8000), 80);
+        createParticles(count);
+        draw();
+      }
+    })();
+
+    // Stats counter animation
+    (function() {
+      const statNumbers = document.querySelectorAll('.stat-number');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const el = entry.target;
+            const target = parseInt(el.dataset.count);
+            const duration = 2000;
+            const start = performance.now();
+
+            function animate(now) {
+              const elapsed = now - start;
+              const progress = Math.min(elapsed / duration, 1);
+              const eased = 1 - Math.pow(1 - progress, 3);
+              const current = Math.round(eased * target);
+              el.textContent = current + (target === 99 ? '%' : '+');
+              if (progress < 1) requestAnimationFrame(animate);
+              else el.textContent = target.toLocaleString() + (target === 99 ? '%' : '+');
+            }
+
+            requestAnimationFrame(animate);
+            observer.unobserve(el);
+          }
+        });
+      }, { threshold: 0.5 });
+
+      statNumbers.forEach(el => observer.observe(el));
+    })();
+
+    // Leaflet map — Coverage with detailed hubs, live feed, geolocation
+    (function() {
+      const mapEl = document.getElementById('coverageMap');
+      if (!mapEl) return;
+
+      const map = L.map(mapEl, {
+        center: [9.0820, 8.6753],
+        zoom: 6,
+        scrollWheelZoom: false,
+        zoomControl: true
+      });
+
+      const baseLayers = {
+        'Standard': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
+          subdomains: 'abcd',
+          maxZoom: 19
+        }),
+        'Satellite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+          maxNativeZoom: 18,
+          maxZoom: 19
+        })
+      };
+      baseLayers['Standard'].addTo(map);
+      L.control.layers(baseLayers, null, { collapsed: false }).addTo(map);
+
+      // ---- Satellite toggle button ----
+      const layerToggleBtn = document.getElementById('layerToggleBtn');
+      const stdLayer = baseLayers['Standard'];
+      const satLayer = baseLayers['Satellite'];
+      let satOn = false;
+
+      if (layerToggleBtn) {
+        function syncLayerToggle() {
+          layerToggleBtn.classList.toggle('active', satOn);
+          layerToggleBtn.setAttribute('aria-pressed', satOn ? 'true' : 'false');
+          layerToggleBtn.innerHTML = satOn ? '<span class="lt-thumb"></span> Standard' : '<span class="lt-thumb"></span> Satellite';
+        }
+        map.on('baselayerchange', function(e) {
+          satOn = e.layer === satLayer;
+          syncLayerToggle();
+        });
+        layerToggleBtn.addEventListener('click', function() {
+          const from = satOn ? satLayer : stdLayer;
+          const to = satOn ? stdLayer : satLayer;
+          map.removeLayer(from);
+          to.addTo(map);
+          satOn = !satOn;
+          syncLayerToggle();
+        });
+      }
+
+      // ---- Hubs (detailed) ----
+      const hubs = [
+        { name: 'Lagos', type: 'hub', lat: 6.5244, lng: 3.3792, desc: 'Head Office & Main Hub', address: '42 Awolowo Road, Ikoyi, Lagos', phone: '01-2345678', services: 'Last-mile, Freight, Warehousing' },
+        { name: 'Abuja', type: 'hub', lat: 9.0765, lng: 7.3986, desc: 'North-Central Hub', address: '15 Adetokunbo Ademola Crescent, Wuse II', phone: '09-8765432', services: 'Last-mile, Freight' },
+        { name: 'Port Harcourt', type: 'hub', lat: 4.8156, lng: 7.0498, desc: 'South-South Hub', address: '28 Aba Road, Rumuomasi', phone: '084-1234567', services: 'Last-mile, Warehousing' },
+        { name: 'Ibadan', type: 'hub', lat: 7.3775, lng: 3.9470, desc: 'South-West Hub', address: '7 Ring Road, Bodija', phone: '02-7654321', services: 'Last-mile, Freight' },
+        { name: 'Kano', type: 'hub', lat: 12.0022, lng: 8.5920, desc: 'North-West Hub', address: '3 Ibrahim Taiwo Road', phone: '064-9876543', services: 'Freight, Warehousing' },
+        { name: 'Enugu', type: 'hub', lat: 6.4483, lng: 7.5136, desc: 'South-East Hub', address: '19 Ogui Road', phone: '042-3456789', services: 'Last-mile, Freight' },
+        { name: 'Benin City', type: 'center', lat: 6.3350, lng: 5.6037, desc: 'Service Center', address: '12 Mission Road', phone: '052-2345678', services: 'Last-mile' },
+        { name: 'Onitsha', type: 'center', lat: 6.1464, lng: 6.7916, desc: 'Service Center', address: '5 New Market Road', phone: '046-8765432', services: 'Last-mile, Freight' },
+        { name: 'Warri', type: 'center', lat: 5.5173, lng: 5.7506, desc: 'Service Center', address: '8 Effurun Roundabout', phone: '053-4567890', services: 'Last-mile' },
+        { name: 'Jos', type: 'center', lat: 9.8965, lng: 8.8583, desc: 'Service Center', address: '22 Ahmadu Bello Way', phone: '073-5678901', services: 'Freight' },
+        { name: 'Kaduna', type: 'center', lat: 10.5264, lng: 7.4388, desc: 'Service Center', address: '4 Independence Way', phone: '062-3456789', services: 'Freight' },
+        { name: 'Abeokuta', type: 'center', lat: 7.1547, lng: 3.3509, desc: 'Service Center', address: '10 Ibadan Road', phone: '039-2345678', services: 'Last-mile' }
+      ];
+
+      const hubIcon = L.divIcon({
+        className: '',
+        html: '<div style="width:34px;height:34px;border:2.5px solid #fff;border-radius:50%;background:url(/assets/images/icons/warehouse.jpg) center/cover no-repeat;box-shadow:0 2px 8px rgba(0,0,0,0.35);"></div>',
+        iconSize: [34, 34],
+        iconAnchor: [17, 17],
+        popupAnchor: [0, -20]
+      });
+
+      const centerIcon = L.divIcon({
+        className: '',
+        html: '<div style="width:26px;height:26px;border:2.5px solid #fff;border-radius:50%;background:url(/assets/images/icons/pin.jpg) center/cover no-repeat;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>',
+        iconSize: [26, 26],
+        iconAnchor: [13, 13],
+        popupAnchor: [0, -16]
+      });
+
+      hubs.forEach(hub => {
+        const icon = hub.type === 'hub' ? hubIcon : centerIcon;
+        const popup = '<div style="min-width:200px;">' +
+          '<h3 style="margin:0 0 4px;font-size:16px;color:#0B1F3A;">' + hub.name + '</h3>' +
+          '<p style="margin:0 0 2px;font-size:13px;color:#FF6B00;font-weight:600;">' + hub.desc + '</p>' +
+          '<hr style="margin:6px 0;border:none;border-top:1px solid #eee;">' +
+          '<p style="margin:2px 0;font-size:12px;color:#555;"><strong>Address:</strong> ' + hub.address + '</p>' +
+          '<p style="margin:2px 0;font-size:12px;color:#555;"><strong>Phone:</strong> ' + hub.phone + '</p>' +
+          '<p style="margin:2px 0;font-size:12px;color:#555;"><strong>Services:</strong> ' + hub.services + '</p>' +
+          '</div>';
+        L.marker([hub.lat, hub.lng], { icon: icon })
+          .addTo(map)
+          .bindPopup(popup);
+      });
+
+      // ---- Route lines (full mesh) ----
+      const routeColor = '#FF6B00';
+      const routePairs = [
+        [0, 1], [0, 3], [0, 4], [0, 5], [0, 7], [0, 11],
+        [1, 4], [1, 5], [1, 9], [1, 10],
+        [2, 6], [2, 7], [2, 8],
+        [3, 6], [3, 11],
+        [4, 9], [4, 10],
+        [5, 2], [5, 7]
+      ];
+      routePairs.forEach(([i, j]) => {
+        const a = hubs[i], b = hubs[j];
+        const isHubRoute = a.type === 'hub' && b.type === 'hub';
+        L.polyline([[a.lat, a.lng], [b.lat, b.lng]], {
+          color: routeColor,
+          weight: isHubRoute ? 2 : 1,
+          opacity: isHubRoute ? 0.35 : 0.2,
+          dashArray: isHubRoute ? null : '4, 6'
+        }).addTo(map);
+      });
+
+      // ---- Live Feed (API-driven) ----
+      const liveFeedItems = document.getElementById('liveFeedItems');
+      const feedCount = document.getElementById('feedCount');
+      let feedData = [];
+
+      const statusLabels = { booked: 'Booked', picked: 'Picked Up', transit: 'In Transit', delivered: 'Delivered' };
+
+      function timeStr(d) {
+        return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+      }
+
+      function renderFeed(entries) {
+        if (!liveFeedItems) return;
+        if (!entries || entries.length === 0) {
+          liveFeedItems.innerHTML = '<div class="feed-empty">Waiting for live updates&hellip;</div>';
+          if (feedCount) feedCount.textContent = '0 updates';
+          return;
+        }
+        liveFeedItems.innerHTML = '';
+        entries.forEach((entry, idx) => {
+          const item = document.createElement('div');
+          item.className = 'live-feed-item' + (idx === 0 ? ' new-item' : '');
+          item.innerHTML =
+            '<div class="feed-item-icon ' + entry.status + '"></div>' +
+            '<div class="feed-item-body">' +
+              '<div class="feed-title">' + entry.customer_name + ' <span class="feed-status ' + entry.status + '">' + (statusLabels[entry.status] || entry.status) + '</span></div>' +
+              '<p class="feed-desc">' + (entry.origin || '—') + ' &rarr; ' + (entry.destination || '—') + '</p>' +
+            '</div>' +
+            '<div class="feed-item-time">' + (entry.updated_at ? timeStr(new Date(entry.updated_at)) : '—') + '</div>';
+          liveFeedItems.appendChild(item);
+        });
+        if (feedCount) feedCount.textContent = entries.length + ' update' + (entries.length !== 1 ? 's' : '');
+      }
+
+      async function fetchLiveFeed() {
+        try {
+          const res = await fetch('/api/shipments/live-feed');
+          if (!res.ok) throw new Error('API unavailable');
+          const data = await res.json();
+          feedData = Array.isArray(data) ? data : (data.shipments || []);
+          renderFeed(feedData);
+        } catch {
+          renderFeed(feedData);
+        }
+      }
+
+      function updateVehicleCount() {
+        const active = feedData.filter(e => e.status === 'transit').length;
+        document.querySelectorAll('.live-count').forEach(el => {
+          el.textContent = Math.max(active || 2, 2);
+        });
+      }
+
+      fetchLiveFeed();
+      setInterval(fetchLiveFeed, 15000);
+      setInterval(updateVehicleCount, 10000);
+
+      // ---- Geolocation ----
+      const geoBtn = document.getElementById('geoLocateBtn');
+      if (geoBtn) {
+        geoBtn.addEventListener('click', function() {
+          if ('geolocation' in navigator) {
+            geoBtn.classList.add('locating');
+            geoBtn.title = 'Locating…';
+            navigator.geolocation.getCurrentPosition(
+              function(pos) {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                map.setView([lat, lng], 12);
+                L.circleMarker([lat, lng], {
+                  radius: 8,
+                  color: '#FF6B00',
+                  fillColor: '#FF6B00',
+                  fillOpacity: 1,
+                  weight: 3
+                }).addTo(map).bindPopup('<h3>You are here</h3>').openPopup();
+                geoBtn.classList.remove('locating');
+                geoBtn.title = 'Show my location';
+              },
+              function() {
+                geoBtn.classList.remove('locating');
+                geoBtn.title = 'Location unavailable';
+                alert('Could not get your location. Please check your browser permissions.');
+              },
+              { enableHighAccuracy: true, timeout: 10000 }
+            );
+          } else {
+            alert('Geolocation is not supported by your browser.');
+          }
+        });
+      }
+
+      // Ensure map renders correctly
+      setTimeout(function() { map.invalidateSize(); }, 500);
+      setTimeout(function() { map.invalidateSize(); }, 2000);
+    })();
+  </script>
+</body>
+</html>

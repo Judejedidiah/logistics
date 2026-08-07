@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Okehie — Oversight — Sharon's Route</title>
+  <link rel="stylesheet" href="../styles/base.css">
+  <style>body{background:var(--cream)}.admin-layout{display:flex;min-height:100vh}.admin-sidebar{width:220px;background:var(--navy);padding:var(--space-6);display:none;flex-direction:column}.admin-sidebar a{color:rgba(255,255,255,0.6);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);font-size:var(--fs-sm);transition:all var(--transition-fast)}.admin-sidebar a:hover,.admin-sidebar a.active{background:rgba(255,255,255,0.1);color:var(--white)}.admin-main{flex:1;padding:var(--space-6)}.admin-main h1{font-size:var(--fs-2xl)}.stats-grid{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:var(--space-8)}.stat-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:var(--space-5)}.stat-card .stat-label{font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:1px;color:var(--gray-500)}.stat-card .stat-value{font-size:var(--fs-2xl);font-family:var(--font-heading);font-weight:700;color:var(--navy);margin-top:var(--space-1)}.stat-card .stat-note{font-size:var(--fs-xs);color:var(--gray-400);margin-top:var(--space-1)}.modules-grid{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.module-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:var(--space-5);text-decoration:none;transition:all var(--transition-fast)}.module-card:hover{border-color:var(--orange);transform:translateY(-2px);box-shadow:var(--shadow-sm)}.module-card h3{font-size:var(--fs-base);color:var(--navy);margin-bottom:var(--space-1)}.module-card p{font-size:var(--fs-sm);color:var(--gray-500)}@media(min-width:768px){.admin-sidebar{display:flex}}</style>
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <a href="/" class="logo-dark" style="margin-bottom:var(--space-8)"><span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="white"/><path d="M6 10l3 3 5-6" stroke="#B4FF39" stroke-width="2"/></svg></span><span class="brand-name">Sharon's</span><span class="brand-route">Route</span></a>
+      <a href="/okehie" class="active">Overview</a>
+      <a href="/okehie/shipments">Shipments</a>
+      <a href="/okehie/drivers">Drivers</a>
+      <a href="/okehie/fleet">Fleet</a>
+      <a href="/okehie/customers">Customers</a>
+      <a href="/okehie/invoicing">Invoicing</a>
+      <a href="/okehie/reports">Reports</a>
+      <a href="/dashboard" style="margin-top:auto;color:rgba(255,255,255,0.4)">← Back to Dashboard</a>
+    </aside>
+    <main class="admin-main">
+      <h1>Okehie Overview</h1>
+      <p style="color:var(--gray-500);font-size:var(--fs-sm);margin-bottom:var(--space-6)">Oversight hub for shipments, fleet, customers and billing.</p>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Shipments (7d)</div><div class="stat-value" id="statShipments">—</div><div class="stat-note" id="statFailed">—</div></div>
+        <div class="stat-card"><div class="stat-label">Delivered (7d)</div><div class="stat-value" id="statDelivered">—</div><div class="stat-note">last 7 days</div></div>
+        <div class="stat-card"><div class="stat-label">Revenue (7d)</div><div class="stat-value" id="statRevenue">—</div><div class="stat-note">successful payments</div></div>
+        <div class="stat-card"><div class="stat-label">Drivers</div><div class="stat-value" id="statDrivers">—</div><div class="stat-note">on the network</div></div>
+        <div class="stat-card"><div class="stat-label">Customers</div><div class="stat-value" id="statCustomers">—</div><div class="stat-note">registered accounts</div></div>
+        <div class="stat-card"><div class="stat-label">Vehicles</div><div class="stat-value" id="statVehicles">—</div><div class="stat-note">fleet size</div></div>
+        <div class="stat-card"><div class="stat-label">Invoices</div><div class="stat-value" id="statInvoices">—</div><div class="stat-note">issued</div></div>
+      </div>
+      <h2 style="font-size:var(--fs-lg);margin-bottom:var(--space-4)">Modules</h2>
+      <div class="modules-grid">
+        <a class="module-card" href="/okehie/shipments"><h3>Shipments</h3><p>Monitor, filter and update the status of every shipment across the network.</p></a>
+        <a class="module-card" href="/okehie/drivers"><h3>Drivers</h3><p>Manage driver profiles, licenses and activity on the network.</p></a>
+        <a class="module-card" href="/okehie/fleet"><h3>Fleet</h3><p>Track and manage vehicles, assignments and fleet health.</p></a>
+        <a class="module-card" href="/okehie/customers"><h3>Customers</h3><p>Review registered customers and their shipping history.</p></a>
+        <a class="module-card" href="/okehie/invoicing"><h3>Invoicing</h3><p>Create and manage invoices and billing records.</p></a>
+        <a class="module-card" href="/okehie/reports"><h3>Reports</h3><p>Volume, delivery and revenue reports for any period.</p></a>
+      </div>
+    </main>
+  </div>
+  <script>
+    const token = localStorage.getItem('token');
+    const ADMIN_ROLES = ['admin', 'ops'];
+    function okehieRole(t) {
+      try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role; } catch (e) { return null; }
+    }
+    if (!token) { window.location.href = '/okehie/login'; throw new Error('No auth token'); }
+    if (!ADMIN_ROLES.includes(okehieRole(token))) { window.location.href = '/dashboard'; throw new Error('Not authorized for Okehie'); }
+    const origFetch = window.fetch;
+    window.fetch = function(u, o) { return origFetch(u, o).then(r => { if (r.status === 401) { localStorage.removeItem('token'); window.location.href = '/okehie/login'; } return r; }); };
+    const requireStaff = origFetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + token } })
+      .then(me => { if (!me.ok) { localStorage.removeItem('token'); window.location.href = '/okehie/login'; throw new Error('Session invalid'); } })
+      .catch(() => {});
+
+    async function loadStats() {
+      const token = localStorage.getItem('token');
+      const headers = { 'Authorization': 'Bearer ' + token };
+      try {
+        const rep = await (await fetch('/api/admin/reports?period=week', { headers })).json();
+        if (rep.shipments) {
+          document.getElementById('statShipments').textContent = rep.shipments.total || 0;
+          document.getElementById('statDelivered').textContent = rep.shipments.delivered || 0;
+          document.getElementById('statFailed').textContent = (rep.shipments.failed || 0) + ' failed/cancelled';
+        }
+        if (rep.revenue) document.getElementById('statRevenue').textContent = '₦' + Number(rep.revenue.total || 0).toLocaleString();
+      } catch (e) { console.error(e); }
+      try {
+        const dr = await fetch('/api/admin/drivers', { headers }); const dj = await dr.json();
+        document.getElementById('statDrivers').textContent = (dj.drivers || []).length;
+      } catch (e) {}
+      try {
+        const cu = await fetch('/api/admin/customers', { headers }); const cj = await cu.json();
+        document.getElementById('statCustomers').textContent = (cj.customers || []).length;
+      } catch (e) {}
+      try {
+        const f = await fetch('/api/admin/fleet', { headers }); const fj = await f.json();
+        document.getElementById('statVehicles').textContent = (fj.vehicles || []).length;
+      } catch (e) {}
+      try {
+        const iv = await fetch('/api/admin/invoices', { headers }); const ij = await iv.json();
+        document.getElementById('statInvoices').textContent = (ij.invoices || []).length;
+      } catch (e) {}
+    }
+    requireStaff.then(() => loadStats());
+  </script>
+</body>
+</html>

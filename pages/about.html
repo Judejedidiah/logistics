@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About Us — Sharon's Route</title>
+    <meta
+      name="description"
+      content="Sharon's Route is a Nigerian logistics company providing reliable last-mile delivery, ecommerce fulfillment, warehousing, and freight services."
+    />
+<link rel="stylesheet" href="../styles/base.css" />
+    <style>
+      .page-hero {
+        background: var(--navy);
+        padding: 120px 0 var(--space-16);
+        text-align: center;
+      }
+      .page-hero h1 {
+        color: var(--white);
+        font-size: var(--fs-4xl);
+        margin-bottom: var(--space-4);
+      }
+      .page-hero p {
+        color: rgba(255, 255, 255, 0.7);
+        max-width: 600px;
+        margin: 0 auto;
+      }
+      .team-grid {
+        display: grid;
+        gap: var(--space-6);
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      }
+      .team-photo {
+        width: 100%;
+        aspect-ratio: 1;
+        background: var(--gray-200);
+        border-radius: var(--radius-xl);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--fs-sm);
+        color: var(--gray-500);
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="nav" role="navigation" aria-label="Main navigation">
+      <div class="container nav-inner">
+        <a href="/" class="logo-light" aria-label="Sharon's Route home">
+          <span class="logo-mark"
+            ><svg viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="10" fill="#0B1F3A" />
+              <path
+                d="M6 10l3 3 5-6"
+                stroke="white"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+          ></span>
+          <span class="brand-name">Sharon's</span
+          ><span class="brand-route">Route</span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="/services">Services</a></li>
+          <li><a href="/track">Track</a></li>
+          <li><a href="/quote">Get a Quote</a></li>
+          <li><a href="/coverage">Coverage</a></li>
+          <li><a href="/contact">Contact</a></li>
+          <li>
+            <a href="/auth/login" class="btn btn-primary btn-sm">Sign In</a>
+          </li>
+        </ul>
+        <button
+          class="nav-toggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+        >
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+      <div class="nav-mobile">
+        <a href="/services">Services</a><a href="/track">Track Shipment</a
+        ><a href="/quote">Get a Quote</a> <a href="/coverage">Coverage</a
+        ><a href="/about">About Us</a><a href="/blog">Blog</a>
+        <a href="/careers">Careers</a><a href="/contact">Contact</a
+        ><a href="/faq">FAQ</a>
+        <a href="/auth/login" class="btn btn-primary mt-6">Sign In</a>
+      </div>
+    </nav>
+    <section class="page-hero">
+      <div class="container">
+        <span class="pill pill-lime mb-4">Our Story</span>
+        <h1>About Sharon's Route</h1>
+        <p>
+          Building the logistics infrastructure that Nigerian businesses deserve
+          — reliable, trackable, and built for local realities.
+        </p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container container-narrow">
+        <h2>Our Mission</h2>
+        <p>
+          Sharon's Route was founded to solve a simple problem: Nigerian
+          businesses need logistics they can trust. Too many deliveries get
+          lost, delayed, or damaged. Too many tracking numbers lead nowhere. Too
+          many logistics providers treat their customers like cargo, not
+          partners.
+        </p>
+        <p>
+          We're changing that. Every shipment gets real-time tracking via SMS
+          and WhatsApp. Every package is handled with care. Every customer gets
+          a human being they can reach when something goes wrong.
+        </p>
+        <h2 class="mt-12">Our Story</h2>
+        <p>
+          Sharon's Route started in [FOUNDING YEAR — TO BE PROVIDED] with a
+          single motorcycle and a belief that Nigerian logistics could be
+          better. Today, we operate across all 36 states with a fleet of
+          vehicles, multiple warehouse locations, and a team dedicated to moving
+          Nigeria forward — one delivery at a time.
+        </p>
+        <h2 class="mt-12">Company Information</h2>
+        <div class="card bg-cream" style="border: none">
+          <p><strong>Registration:</strong> RC 0000000</p>
+          <p>
+            <strong>Head Office:</strong> 15 Awolowo Road, Ikeja, Lagos
+          </p>
+          <p><strong>Phone:</strong> 0800 000 0000</p>
+          <p><strong>Email:</strong> hello@sharonsroute.com</p>
+        </div>
+      </div>
+    </section>
+    <section class="section bg-cream">
+      <div class="container">
+        <h2 class="section-title">Our Team</h2>
+        <p class="section-subtitle">Meet the people powering Sharon's Route.</p>
+        <div class="team-grid">
+          <div class="card text-center">
+            <div class="team-photo">[Photo]</div>
+            <h4 style="margin-top: var(--space-4)">[Team Member Name]</h4>
+            <p style="color: var(--gray-500); font-size: var(--fs-sm)">
+              Founder & CEO
+            </p>
+          </div>
+          <div class="card text-center">
+            <div class="team-photo">[Photo]</div>
+            <h4 style="margin-top: var(--space-4)">[Team Member Name]</h4>
+            <p style="color: var(--gray-500); font-size: var(--fs-sm)">
+              Head of Operations
+            </p>
+          </div>
+          <div class="card text-center">
+            <div class="team-photo">[Photo]</div>
+            <h4 style="margin-top: var(--space-4)">[Team Member Name]</h4>
+            <p style="color: var(--gray-500); font-size: var(--fs-sm)">
+              Head of Technology
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cta-section">
+      <div class="container">
+        <h2>Want to Work With Us?</h2>
+        <p>
+          Whether you're shipping or joining the team, we'd love to hear from
+          you.
+        </p>
+        <a href="/contact" class="btn btn-primary btn-lg">Get in Touch</a>
+      </div>
+    </section>
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a href="/" class="logo-dark">
+              <span class="logo-mark"
+                ><svg viewBox="0 0 20 20" fill="none">
+                  <circle cx="10" cy="10" r="10" fill="white" />
+                  <path
+                    d="M6 10l3 3 5-6"
+                    stroke="#B4FF39"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  /></svg
+              ></span>
+              <span class="brand-name">Sharon's</span
+              ><span class="brand-route">Route</span>
+            </a>
+            <p style="margin-top: var(--space-4); font-size: var(--fs-sm)">
+              Reliable logistics across Nigeria.
+            </p>
+          </div>
+          <div>
+            <h4>Services</h4>
+            <a href="/services/last-mile-delivery">Last-Mile Delivery</a>
+            <a href="/services/ecommerce-fulfillment">Ecommerce Fulfillment</a>
+            <a href="/services/warehousing">Warehousing</a>
+            <a href="/services/freight-haulage">Freight Haulage</a>
+          </div>
+          <div>
+            <h4>Company</h4>
+            <a href="/about">About Us</a><a href="/blog">Blog</a
+            ><a href="/careers">Careers</a><a href="/contact">Contact</a
+            ><a href="/faq">FAQ</a>
+          </div>
+          <div>
+            <h4>Legal</h4>
+            <a href="/terms">Terms of Service</a
+            ><a href="/privacy">Privacy Policy</a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>&copy; 2026 Sharon's Route. All rights reserved.</span>
+          <span>RC 0000000</span>
+        </div>
+      </div>
+    </footer>
+    <script>
+      document
+        .querySelector(".nav-toggle")
+        .addEventListener("click", function () {
+          var e = this.getAttribute("aria-expanded") === "true" ? false : true;
+          this.setAttribute("aria-expanded", e);
+          this.classList.toggle("active");
+          document.querySelector(".nav-mobile").classList.toggle("open");
+        });
+      document.querySelectorAll(".nav-mobile a").forEach(function (l) {
+        l.addEventListener("click", function () {
+          document.querySelector(".nav-toggle").classList.remove("active");
+          document.querySelector(".nav-mobile").classList.remove("open");
+          document
+            .querySelector(".nav-toggle")
+            .setAttribute("aria-expanded", "false");
+        });
+      });
+    </script>
+  </body>
+</html>

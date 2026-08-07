@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Shipments — Sharon's Route</title>
+  <link rel="stylesheet" href="../styles/base.css">
+  <style>body{background:var(--cream)}.admin-layout{display:flex;min-height:100vh}.admin-sidebar{width:220px;background:var(--navy);padding:var(--space-6);display:none;flex-direction:column}.admin-sidebar a{color:rgba(255,255,255,0.6);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);font-size:var(--fs-sm);transition:all var(--transition-fast)}.admin-sidebar a:hover,.admin-sidebar a.active{background:rgba(255,255,255,0.1);color:var(--white)}.admin-main{flex:1;padding:var(--space-6)}.admin-main h1{font-size:var(--fs-2xl)}.admin-badge{background:#ef4444;color:white;font-size:10px;padding:2px 6px;border-radius:var(--radius-full);margin-left:var(--space-2)}.shipment-table{width:100%;border-collapse:collapse;background:var(--white);border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--gray-200)}.shipment-table th,.shipment-table td{padding:var(--space-3) var(--space-4);text-align:left;font-size:var(--fs-sm)}.shipment-table th{background:var(--navy);color:var(--white);font-family:var(--font-heading);font-weight:600}.shipment-table tr:not(:last-child) td{border-bottom:1px solid var(--gray-100)}.filter-row{display:flex;gap:var(--space-4);margin-bottom:var(--space-6);flex-wrap:wrap}.filter-row select,.filter-row input{padding:var(--space-2) var(--space-3);border:1px solid var(--gray-200);border-radius:var(--radius-md);font-family:var(--font-body);font-size:var(--fs-sm)}.mobile{display:none}@media(min-width:768px){.admin-sidebar{display:flex}.mobile{display:none}}@media(max-width:767px){.shipment-table{font-size:var(--fs-xs)}.shipment-table th,.shipment-table td{padding:var(--space-2)}.mobile{display:block;margin-bottom:var(--space-4)}}
+  </style>
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <a href="/" class="logo-dark" style="margin-bottom:var(--space-8)"><span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="white"/><path d="M6 10l3 3 5-6" stroke="#B4FF39" stroke-width="2"/></svg></span><span class="brand-name">Sharon's</span><span class="brand-route">Route</span></a>
+      <a href="/okehie/shipments" class="active">Shipments</a>
+      <a href="/okehie/drivers">Drivers</a>
+      <a href="/okehie/fleet">Fleet</a>
+      <a href="/okehie/customers">Customers</a>
+      <a href="/okehie/invoicing">Invoicing</a>
+      <a href="/okehie/reports">Reports</a>
+      <a href="/dashboard" style="margin-top:auto;color:rgba(255,255,255,0.4)">← Back to Dashboard</a>
+    </aside>
+    <main class="admin-main">
+      <h1>Shipments</h1>
+      <div class="filter-row">
+        <select id="statusFilter"><option value="">All Statuses</option><option value="booked">Booked</option><option value="picked">Picked Up</option><option value="transit">In Transit</option><option value="delivery">Out for Delivery</option><option value="delivered">Delivered</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select>
+        <input type="date" id="dateFrom">
+        <input type="date" id="dateTo">
+        <button class="btn btn-primary btn-sm" onclick="loadShipments()">Filter</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="shipment-table">
+          <thead><tr><th>Tracking #</th><th>Service</th><th>Status</th><th>Driver</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="shipmentsBody"><tr><td colspan="6" style="text-align:center;color:var(--gray-500)">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+  <script>
+    const token = localStorage.getItem('token');
+    const ADMIN_ROLES = ['admin', 'ops'];
+    function okehieRole(t) {
+      try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role; } catch (e) { return null; }
+    }
+    if (!token) { window.location.href = '/okehie/login'; throw new Error('No auth token'); }
+    if (!ADMIN_ROLES.includes(okehieRole(token))) { window.location.href = '/dashboard'; throw new Error('Not authorized for Okehie'); }
+    const origFetch = window.fetch;
+    window.fetch = function(u, o) { return origFetch(u, o).then(r => { if (r.status === 401) { localStorage.removeItem('token'); window.location.href = '/okehie/login'; } return r; }); };
+    const requireStaff = origFetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + token } })
+      .then(me => { if (!me.ok) { localStorage.removeItem('token'); window.location.href = '/okehie/login'; throw new Error('Session invalid'); } })
+      .catch(() => {});
+
+    async function loadShipments() {
+      try {
+        const params = new URLSearchParams();
+        const status = document.getElementById('statusFilter').value;
+        const dateFrom = document.getElementById('dateFrom').value;
+        const dateTo = document.getElementById('dateTo').value;
+        if (status) params.set('status', status);
+        if (dateFrom) params.set('dateFrom', dateFrom);
+        if (dateTo) params.set('dateTo', dateTo);
+
+        const res = await fetch('/api/admin/shipments?' + params, { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        const tbody = document.getElementById('shipmentsBody');
+        if (!data.shipments || data.shipments.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--gray-500)">No shipments found.</td></tr>'; return;
+        }
+        tbody.innerHTML = data.shipments.map(s =>
+          `<tr><td><strong>${s.tracking_number}</strong></td><td>${s.service_type}</td><td><span class="pill pill-${s.status === 'delivered' ? 'lime' : s.status === 'failed' ? 'orange' : s.status === 'cancelled' ? 'gray' : 'navy'}">${s.status}</span></td><td>${s.driver_first || '—'} ${s.driver_last || ''}</td><td>${new Date(s.created_at).toLocaleDateString('en-NG')}</td><td><select onchange="updateStatus(${s.id}, this.value)" style="padding:4px 8px;border:1px solid var(--gray-200);border-radius:4px;font-size:12px"><option value="">Change status</option><option value="booked">Booked</option><option value="picked">Picked Up</option><option value="transit">In Transit</option><option value="delivery">Out for Delivery</option><option value="delivered">Delivered</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select></td></tr>`
+        ).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    async function updateStatus(id, status) {
+      if (!status) return;
+      try {
+        await fetch('/api/admin/shipments/' + id + '/status', {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ status, note: 'Updated by admin' })
+        });
+requireStaff.then(() => loadShipments());
+      } catch (e) { alert('Update failed'); }
+    }
+
+    loadShipments();
+  </script>
+</body>
+</html>

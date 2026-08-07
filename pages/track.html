@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Shipment — Sharon's Route</title>
+  <meta name="description" content="Track your Sharon's Route shipment in real time. Enter your tracking number to see the latest status and delivery timeline.">
+  <link rel="stylesheet" href="../styles/base.css">
+  <style>
+    .page-hero{background:var(--navy);padding:120px 0 var(--space-16);text-align:center}
+    .page-hero h1{color:var(--white);font-size:var(--fs-4xl);margin-bottom:var(--space-4)}
+    .page-hero p{color:rgba(255,255,255,0.7);max-width:500px;margin:0 auto}
+    .track-form{max-width:500px;margin:0 auto;display:flex;gap:var(--space-4)}
+    .track-form .form-input{flex:1}
+    #trackingResult{display:none}
+    #trackingResult.visible{display:block}
+    .shipment-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-xl);padding:var(--space-8);margin-top:var(--space-8)}
+    .status-badge{display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-4);border-radius:var(--radius-full);font-weight:600;font-size:var(--fs-sm)}
+    .status-badge.booked{background:var(--gray-200);color:var(--navy-mid)}
+    .status-badge.picked{background:var(--orange);color:var(--white)}
+    .status-badge.transit{background:var(--navy);color:var(--white)}
+    .status-badge.delivery{background:var(--lime);color:var(--navy)}
+    .status-badge.delivered{background:#22c55e;color:var(--white)}
+    .status-badge.failed{background:#ef4444;color:var(--white)}
+    .error-message{padding:var(--space-4);background:#fef2f2;border:1px solid #fecaca;border-radius:var(--radius-md);color:#dc2626;margin-top:var(--space-4);display:none}
+  </style>
+</head>
+<body>
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="container nav-inner">
+      <a href="/" class="logo-light"><span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#0B1F3A"/><path d="M6 10l3 3 5-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-name">Sharon's</span><span class="brand-route">Route</span></a>
+      <ul class="nav-links">
+        <li><a href="/services">Services</a></li>
+        <li><a href="/track">Track</a></li>
+        <li><a href="/quote">Get a Quote</a></li>
+        <li><a href="/coverage">Coverage</a></li>
+        <li><a href="/contact">Contact</a></li>
+        <li><a href="/auth/login" class="btn btn-primary btn-sm">Sign In</a></li>
+      </ul>
+      <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+    <div class="nav-mobile">
+      <a href="/services">Services</a><a href="/track">Track Shipment</a><a href="/quote">Get a Quote</a>
+      <a href="/coverage">Coverage</a><a href="/about">About Us</a><a href="/blog">Blog</a>
+      <a href="/careers">Careers</a><a href="/contact">Contact</a><a href="/faq">FAQ</a>
+      <a href="/auth/login" class="btn btn-primary mt-6">Sign In</a>
+    </div>
+  </nav>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Track Your Shipment</h1>
+      <p>Enter your tracking number to see real-time status and delivery updates.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="max-width:700px">
+      <form class="track-form" id="trackForm">
+        <input class="form-input" type="text" id="trackingNumber" placeholder="e.g. SR-2026-0001" required aria-label="Tracking number">
+        <button class="btn btn-primary" type="submit">Track</button>
+      </form>
+      <div class="error-message" id="errorMessage">No shipment found with that tracking number. Please check and try again.</div>
+
+      <div id="trackingResult">
+        <div class="shipment-card">
+          <div class="flex-between" style="flex-wrap:wrap;gap:var(--space-4);margin-bottom:var(--space-6)">
+            <div>
+              <h3 id="shipmentTrackingNumber" style="font-size:var(--fs-lg)">SR-2026-0001</h3>
+              <p style="color:var(--gray-500);font-size:var(--fs-sm)" id="shipmentServiceType">Last-Mile Delivery</p>
+            </div>
+            <span class="status-badge booked" id="shipmentStatusBadge">Booked</span>
+          </div>
+
+          <div class="grid grid-2 mb-6" style="gap:var(--space-4)">
+            <div>
+              <p style="font-size:var(--fs-xs);color:var(--gray-400);text-transform:uppercase;letter-spacing:0.05em;font-weight:600">From</p>
+              <p id="shipmentOrigin" style="font-weight:600">15 Awolowo Road, Ikeja, Lagos</p>
+            </div>
+            <div>
+              <p style="font-size:var(--fs-xs);color:var(--gray-400);text-transform:uppercase;letter-spacing:0.05em;font-weight:600">To</p>
+              <p id="shipmentDestination" style="font-weight:600">23 Trans-Amadi, Port Harcourt, Rivers</p>
+            </div>
+          </div>
+
+          <div class="grid grid-2 mb-6" style="gap:var(--space-4)">
+            <div>
+              <p style="font-size:var(--fs-xs);color:var(--gray-400);text-transform:uppercase;letter-spacing:0.05em;font-weight:600">Weight</p>
+              <p id="shipmentWeight" style="font-weight:600">5 kg</p>
+            </div>
+            <div>
+              <p style="font-size:var(--fs-xs);color:var(--gray-400);text-transform:uppercase;letter-spacing:0.05em;font-weight:600">Last Updated</p>
+              <p id="shipmentUpdated" style="font-weight:600">--</p>
+            </div>
+          </div>
+
+          <h4 style="margin-bottom:var(--space-4)">Status Timeline</h4>
+          <div class="timeline" id="statusTimeline">
+            <div class="timeline-item" data-status="booked">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content"><h4>Booked</h4><p>Shipment created and confirmed</p></div>
+            </div>
+            <div class="timeline-item" data-status="picked">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content"><h4>Picked Up</h4><p>Package collected from sender</p></div>
+            </div>
+            <div class="timeline-item" data-status="transit">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content"><h4>In Transit</h4><p>On the way to destination</p></div>
+            </div>
+            <div class="timeline-item" data-status="delivery">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content"><h4>Out for Delivery</h4><p>With rider for final delivery</p></div>
+            </div>
+            <div class="timeline-item" data-status="delivered">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content"><h4>Delivered</h4><p>Successfully delivered to recipient</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-cream text-center">
+    <div class="container"> 
+      <h2>Need Help With Your Shipment?</h2>
+      <p style="color:var(--gray-500);max-width:500px;margin:0 auto var(--space-6)">Contact our support team for assistance with your delivery.</p>
+      <a href="/contact" class="btn btn-primary">Contact Support</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div><a href="/" class="logo-dark"><span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="white"/><path d="M6 10l3 3 5-6" stroke="#B4FF39" stroke-width="2"/></svg></span><span class="brand-name">Sharon's</span><span class="brand-route">Route</span></a><p style="margin-top:var(--space-4);font-size:var(--fs-sm)">Reliable logistics across Nigeria.</p></div>
+        <div><h4>Services</h4><a href="/services/last-mile-delivery">Last-Mile Delivery</a><a href="/services/ecommerce-fulfillment">Ecommerce Fulfillment</a><a href="/services/warehousing">Warehousing</a><a href="/services/freight-haulage">Freight Haulage</a></div>
+        <div><h4>Company</h4><a href="/about">About Us</a><a href="/blog">Blog</a><a href="/careers">Careers</a><a href="/contact">Contact</a><a href="/faq">FAQ</a></div>
+        <div><h4>Legal</h4><a href="/terms">Terms of Service</a><a href="/privacy">Privacy Policy</a></div>
+      </div>
+      <div class="footer-bottom"><span>&copy; 2026 Sharon's Route. All rights reserved.</span><span>RC 0000000</span></div>
+    </div>
+  </footer>
+
+  <script>
+    const statusFlow = ['booked', 'picked', 'transit', 'delivery', 'delivered', 'failed'];
+
+    document.getElementById('trackForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const tn = document.getElementById('trackingNumber').value.trim().toUpperCase();
+      const errorEl = document.getElementById('errorMessage');
+      const resultEl = document.getElementById('trackingResult');
+
+      try {
+        const res = await fetch('/api/shipments/' + encodeURIComponent(tn));
+        if (!res.ok) {
+          if (res.status === 404) {
+            errorEl.style.display = 'block';
+            resultEl.classList.remove('visible');
+          } else {
+            errorEl.textContent = 'An error occurred. Please try again.';
+            errorEl.style.display = 'block';
+          }
+          return;
+        }
+
+        const data = await res.json();
+        errorEl.style.display = 'none';
+        renderShipment(data);
+        resultEl.classList.add('visible');
+      } catch (err) {
+        errorEl.textContent = 'An error occurred. Please try again.';
+        errorEl.style.display = 'block';
+      }
+    });
+
+    function renderShipment(s) {
+      document.getElementById('shipmentTrackingNumber').textContent = s.trackingNumber;
+      document.getElementById('shipmentServiceType').textContent = s.serviceType || '—';
+      document.getElementById('shipmentOrigin').textContent = s.origin || '—';
+      document.getElementById('shipmentDestination').textContent = s.destination || '—';
+      document.getElementById('shipmentWeight').textContent = s.weight || '—';
+      document.getElementById('shipmentUpdated').textContent = s.updatedAt ? new Date(s.updatedAt).toLocaleString('en-NG') : '—';
+
+      const badge = document.getElementById('shipmentStatusBadge');
+      const status = s.status;
+      const labels = { booked: 'Booked', picked: 'Picked Up', transit: 'In Transit', delivery: 'Out for Delivery', delivered: 'Delivered', failed: 'Failed' };
+      badge.textContent = labels[status] || status;
+      badge.className = 'status-badge ' + status;
+
+      const items = document.querySelectorAll('.timeline-item');
+      items.forEach((item) => {
+        const dot = item.querySelector('.timeline-dot');
+        const itemStatus = item.dataset.status;
+        const statusIdx = statusFlow.indexOf(status);
+        const currentIdx = statusFlow.indexOf(itemStatus);
+
+        if (status === 'failed' && itemStatus === 'failed') {
+          dot.className = 'timeline-dot failed';
+        } else if (currentIdx < statusIdx || status === 'failed') {
+          dot.className = 'timeline-dot completed';
+        } else if (currentIdx === statusIdx) {
+          dot.className = 'timeline-dot active';
+        } else {
+          dot.className = 'timeline-dot';
+        }
+      });
+    }
+
+    document.querySelector('.nav-toggle').addEventListener('click', function() {
+      const expanded = this.getAttribute('aria-expanded') === 'true' ? false : true;
+      this.setAttribute('aria-expanded', expanded);
+      this.classList.toggle('active');
+      document.querySelector('.nav-mobile').classList.toggle('open');
+    });
+    document.querySelectorAll('.nav-mobile a').forEach(function(l) {
+      l.addEventListener('click', function() {
+        document.querySelector('.nav-toggle').classList.remove('active');
+        document.querySelector('.nav-mobile').classList.remove('open');
+        document.querySelector('.nav-toggle').setAttribute('aria-expanded', 'false');
+      });
+    });
+  </script>
+</body>
+</html>

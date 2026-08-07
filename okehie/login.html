@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Okehie — Staff Sign In — Sharon's Route</title>
+  <link rel="stylesheet" href="../styles/base.css">
+  <style>
+    body{background:var(--navy);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:var(--space-4)}
+    .okehie-card{width:100%;max-width:420px;background:var(--white);border-radius:var(--radius-xl);padding:var(--space-8);box-shadow:var(--shadow-lg)}
+    .okehie-card h1{font-size:var(--fs-2xl);text-align:center;margin-bottom:var(--space-2);color:var(--navy)}
+    .okehie-card .subtitle{text-align:center;color:var(--gray-500);font-size:var(--fs-sm);margin-bottom:var(--space-8)}
+    .auth-error{background:#fef2f2;color:#dc2626;padding:var(--space-3);border-radius:var(--radius-md);font-size:var(--fs-sm);margin-bottom:var(--space-4);display:none}
+    .staff-chip{display:inline-flex;align-items:center;gap:var(--space-2);background:#0B1F3A;color:var(--lime);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;padding:6px 12px;border-radius:var(--radius-full);margin-bottom:var(--space-5)}
+    .staff-chip::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--lime)}
+    .auth-footer{text-align:center;margin-top:var(--space-6);font-size:var(--fs-sm);color:var(--gray-500)}
+    .auth-footer a{color:var(--navy)}
+  </style>
+</head>
+<body>
+  <div class="okehie-card">
+    <div style="text-align:center">
+      <span class="staff-chip">Staff Portal</span>
+    </div>
+    <a href="/" class="logo-light" aria-label="Sharon's Route home" style="justify-content:center;margin-bottom:var(--space-6)">
+      <span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#0B1F3A"/><path d="M6 10l3 3 5-6" stroke="white" stroke-width="2"/></svg></span>
+      <span class="brand-name">Sharon's</span><span class="brand-route">Route</span>
+    </a>
+    <h1>Okehie Sign In</h1>
+    <p class="subtitle">Restricted area — authorized staff only.</p>
+    <div class="auth-error" id="authError"></div>
+    <form id="loginForm">
+      <div class="form-group">
+        <label class="form-label" for="email">Work email</label>
+        <input class="form-input" type="email" id="email" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input class="form-input" type="password" id="password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%">Sign In to Okehie</button>
+    </form>
+    <p class="auth-footer"><a href="/auth/login">Customer sign in</a></p>
+  </div>
+  <script>
+    const token = localStorage.getItem('token');
+    if (token) {
+      let role = null;
+      try {
+        role = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role;
+      } catch (e) { localStorage.removeItem('token'); }
+      if (role === 'admin' || role === 'ops') {
+        window.location.href = '/okehie';
+      } else if (role) {
+        window.location.href = '/dashboard';
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const errorEl = document.getElementById('authError');
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) { errorEl.textContent = data.error; errorEl.style.display = 'block'; return; }
+        localStorage.setItem('token', data.token);
+        const role = data.user && data.user.role;
+        if (role === 'admin' || role === 'ops') {
+          window.location.href = '/okehie';
+        } else {
+          window.location.href = '/dashboard';
+        }
+      } catch (err) {
+        errorEl.textContent = 'Connection error. Please try again.';
+        errorEl.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

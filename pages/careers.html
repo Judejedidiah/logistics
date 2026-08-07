@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Careers — Sharon's Route</title>
+  <meta name="description" content="Join the Sharon's Route team. View open positions and apply to build Nigeria's best logistics company.">
+  <link rel="stylesheet" href="../styles/base.css">
+  <style>
+    .page-hero{background:var(--navy);padding:120px 0 var(--space-16);text-align:center}
+    .page-hero h1{color:var(--white);font-size:var(--fs-4xl);margin-bottom:var(--space-4)}
+    .page-hero p{color:rgba(255,255,255,0.7);max-width:550px;margin:0 auto}
+    .role-card{padding:var(--space-6);border:1px solid var(--gray-200);border-radius:var(--radius-lg);transition:box-shadow var(--transition-base)}
+    .role-card:hover{box-shadow:var(--shadow-md)}
+    .role-card h3{margin-bottom:var(--space-2)}
+    .role-card .meta{font-size:var(--fs-sm);color:var(--gray-500);margin-bottom:var(--space-3)}
+    #applicationForm{display:none}
+    #applicationForm.visible{display:block}
+  </style>
+</head>
+<body>
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="container nav-inner">
+      <a href="/" class="logo-light"><span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#0B1F3A"/><path d="M6 10l3 3 5-6" stroke="white" stroke-width="2"/></svg></span><span class="brand-name">Sharon's</span><span class="brand-route">Route</span></a>
+      <ul class="nav-links">
+        <li><a href="/services">Services</a></li>
+        <li><a href="/track">Track</a></li>
+        <li><a href="/quote">Get a Quote</a></li>
+        <li><a href="/coverage">Coverage</a></li>
+        <li><a href="/contact">Contact</a></li>
+        <li><a href="/auth/login" class="btn btn-primary btn-sm">Sign In</a></li>
+      </ul>
+      <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+    <div class="nav-mobile">
+      <a href="/services">Services</a><a href="/track">Track Shipment</a><a href="/quote">Get a Quote</a>
+      <a href="/coverage">Coverage</a><a href="/about">About Us</a><a href="/blog">Blog</a>
+      <a href="/careers">Careers</a><a href="/contact">Contact</a><a href="/faq">FAQ</a>
+      <a href="/auth/login" class="btn btn-primary mt-6">Sign In</a>
+    </div>
+  </nav>
+  <section class="page-hero">
+    <div class="container">
+      <h1>Join Our Team</h1>
+      <p>Help us build the logistics infrastructure that Nigerian businesses deserve. We're looking for passionate people who care about reliability, technology, and customer experience.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">Open Positions</h2>
+      <div class="grid" style="max-width:700px;margin:0 auto">
+        <div class="role-card">
+          <h3>Logistics Operations Manager</h3>
+          <p class="meta">Lagos · Full-time</p>
+          <p style="font-size:var(--fs-sm);color:var(--gray-500);margin-bottom:var(--space-4)">Oversee daily operations, manage rider/driver schedules, and ensure on-time delivery performance across Lagos metro.</p>
+          <button class="btn btn-outline btn-sm" onclick="showApplication('Logistics Operations Manager')">Apply Now</button>
+        </div>
+        <div class="role-card">
+          <h3>Software Engineer (Full Stack)</h3>
+          <p class="meta">Lagos / Remote · Full-time</p>
+          <p style="font-size:var(--fs-sm);color:var(--gray-500);margin-bottom:var(--space-4)">Build and maintain our customer portal, admin panel, and backend services. Node.js, PostgreSQL, React.</p>
+          <button class="btn btn-outline btn-sm" onclick="showApplication('Software Engineer (Full Stack)')">Apply Now</button>
+        </div>
+        <div class="role-card">
+          <h3>Rider / Dispatch Driver</h3>
+          <p class="meta">Lagos, Abuja, Port Harcourt · Full-time</p>
+          <p style="font-size:var(--fs-sm);color:var(--gray-500);margin-bottom:var(--space-4)">Reliable riders with valid license and smartphone for pickup and delivery operations.</p>
+          <button class="btn btn-outline btn-sm" onclick="showApplication('Rider / Dispatch Driver')">Apply Now</button>
+        </div>
+        <div class="role-card">
+          <h3>Customer Support Representative</h3>
+          <p class="meta">Lagos · Full-time</p>
+          <p style="font-size:var(--fs-sm);color:var(--gray-500);margin-bottom:var(--space-4)">Handle inbound inquiries via phone, WhatsApp, and email. Ensure every customer issue is resolved quickly.</p>
+          <button class="btn btn-outline btn-sm" onclick="showApplication('Customer Support Representative')">Apply Now</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section bg-cream" id="applySection">
+    <div class="container" style="max-width:600px">
+      <h2 class="section-title" id="applyTitle">Apply for this Position</h2>
+      <form id="applicationForm">
+        <div class="form-group"><label class="form-label">Position</label><input class="form-input" id="appPosition" readonly></div>
+        <div class="form-group"><label class="form-label" for="appName">Full Name</label><input class="form-input" type="text" id="appName" required></div>
+        <div class="form-group"><label class="form-label" for="appEmail">Email</label><input class="form-input" type="email" id="appEmail" required></div>
+        <div class="form-group"><label class="form-label" for="appPhone">Phone</label><input class="form-input" type="tel" id="appPhone" required></div>
+        <div class="form-group"><label class="form-label" for="appMessage">Why are you a good fit?</label><textarea class="form-textarea" id="appMessage" rows="4"></textarea></div>
+        <button type="submit" class="btn btn-primary">Submit Application</button>
+      </form>
+      <p id="appSuccess" style="display:none;color:#22c55e;font-weight:600;margin-top:var(--space-4)">Application submitted! We'll be in touch within 5 business days.</p>
+    </div>
+  </section>
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div><a href="/" class="logo-dark"><span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="white"/><path d="M6 10l3 3 5-6" stroke="#B4FF39" stroke-width="2"/></svg></span><span class="brand-name">Sharon's</span><span class="brand-route">Route</span></a><p style="margin-top:var(--space-4);font-size:var(--fs-sm)">Reliable logistics across Nigeria.</p></div>
+        <div><h4>Services</h4><a href="/services/last-mile-delivery">Last-Mile Delivery</a><a href="/services/ecommerce-fulfillment">Ecommerce Fulfillment</a><a href="/services/warehousing">Warehousing</a><a href="/services/freight-haulage">Freight Haulage</a></div>
+        <div><h4>Company</h4><a href="/about">About Us</a><a href="/blog">Blog</a><a href="/careers">Careers</a><a href="/contact">Contact</a><a href="/faq">FAQ</a></div>
+        <div><h4>Legal</h4><a href="/terms">Terms of Service</a><a href="/privacy">Privacy Policy</a></div>
+      </div>
+      <div class="footer-bottom"><span>&copy; 2026 Sharon's Route. All rights reserved.</span><span>RC 0000000</span></div>
+    </div>
+  </footer>
+  <script>
+    function showApplication(position) {
+      document.getElementById('appPosition').value = position;
+      document.getElementById('applicationForm').style.display = 'block';
+      document.getElementById('appSuccess').style.display = 'none';
+      document.getElementById('applyTitle').textContent = 'Apply: ' + position;
+      document.getElementById('applySection').scrollIntoView({ behavior: 'smooth' });
+    }
+    document.getElementById('applicationForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      try {
+        const res = await fetch('/api/careers/apply', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            position: document.getElementById('appPosition').value,
+            full_name: document.getElementById('appName').value,
+            email: document.getElementById('appEmail').value,
+            phone: document.getElementById('appPhone').value,
+            message: document.getElementById('appMessage').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error((data && data.error) || 'Submission failed');
+        this.style.display = 'none';
+        document.getElementById('appSuccess').style.display = 'block';
+      } catch (err) {
+        document.getElementById('appSuccess').textContent = err.message || 'Error submitting application. Please try again.';
+        document.getElementById('appSuccess').style.display = 'block';
+      }
+    });
+    document.querySelector('.nav-toggle').addEventListener('click',function(){var e=this.getAttribute('aria-expanded')==='true'?false:true;this.setAttribute('aria-expanded',e);this.classList.toggle('active');document.querySelector('.nav-mobile').classList.toggle('open')});document.querySelectorAll('.nav-mobile a').forEach(function(l){l.addEventListener('click',function(){document.querySelector('.nav-toggle').classList.remove('active');document.querySelector('.nav-mobile').classList.remove('open');document.querySelector('.nav-toggle').setAttribute('aria-expanded','false')})});
+  </script>
+</body>
+</html>

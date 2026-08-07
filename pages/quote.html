@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Get a Quote — Sharon's Route</title>
+  <meta name="description" content="Request a logistics quote from Sharon's Route. Fill in your pickup and dropoff details for an instant estimate.">
+  <link rel="stylesheet" href="../styles/base.css">
+  <style>
+    .page-hero{background:var(--navy);padding:120px 0 var(--space-16);text-align:center}
+    .page-hero h1{color:var(--white);font-size:var(--fs-4xl);margin-bottom:var(--space-4)}
+    .page-hero p{color:rgba(255,255,255,0.7);max-width:500px;margin:0 auto}
+    .quote-form{max-width:720px;margin:0 auto}
+    .form-row{display:grid;grid-template-columns:1fr;gap:var(--space-4)}
+    @media(min-width:640px){.form-row{grid-template-columns:1fr 1fr}}
+    .quote-result{margin-top:var(--space-8);padding:var(--space-6);background:var(--cream);border-radius:var(--radius-xl);display:none}
+    .quote-result.visible{display:block}
+    .quote-result h3{color:var(--navy);margin-bottom:var(--space-2)}
+    .quote-result .price{font-size:var(--fs-4xl);font-weight:800;color:var(--orange);font-family:var(--font-heading)}
+  </style>
+</head>
+<body>
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="container nav-inner">
+      <a href="/" class="logo-light" aria-label="Sharon's Route home">
+        <span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#0B1F3A"/><path d="M6 10l3 3 5-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="brand-name">Sharon's</span><span class="brand-route">Route</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/services">Services</a></li>
+        <li><a href="/track">Track</a></li>
+        <li><a href="/quote">Get a Quote</a></li>
+        <li><a href="/coverage">Coverage</a></li>
+        <li><a href="/contact">Contact</a></li>
+        <li><a href="/auth/login" class="btn btn-primary btn-sm">Sign In</a></li>
+      </ul>
+      <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+    <div class="nav-mobile">
+      <a href="/services">Services</a><a href="/track">Track Shipment</a><a href="/quote">Get a Quote</a>
+      <a href="/coverage">Coverage</a><a href="/about">About Us</a><a href="/blog">Blog</a>
+      <a href="/careers">Careers</a><a href="/contact">Contact</a><a href="/faq">FAQ</a>
+      <a href="/auth/login" class="btn btn-primary mt-6">Sign In</a>
+    </div>
+  </nav>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Get a Quote</h1>
+      <p>Fill in the details below and we'll calculate your shipping cost instantly.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container quote-form">
+      <form id="quoteForm" novalidate>
+        <h3 style="margin-bottom:var(--space-4)">Pickup Address</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="pickupState">State</label>
+            <select class="form-select" id="pickupState" required>
+              <option value="">Select state</option>
+            </select>
+            <div class="form-error" id="pickupStateError"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pickupLga">LGA</label>
+            <select class="form-select" id="pickupLga" required>
+              <option value="">Select LGA</option>
+            </select>
+            <div class="form-error" id="pickupLgaError"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pickupAddress">Street Address</label>
+          <input class="form-input" type="text" id="pickupAddress" placeholder="e.g. 15 Awolowo Road, Ikeja" required>
+          <div class="form-error" id="pickupAddressError"></div>
+        </div>
+
+        <h3 style="margin:var(--space-6) 0 var(--space-4)">Dropoff Address</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="dropoffState">State</label>
+            <select class="form-select" id="dropoffState" required>
+              <option value="">Select state</option>
+            </select>
+            <div class="form-error" id="dropoffStateError"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="dropoffLga">LGA</label>
+            <select class="form-select" id="dropoffLga" required>
+              <option value="">Select LGA</option>
+            </select>
+            <div class="form-error" id="dropoffLgaError"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="dropoffAddress">Street Address</label>
+          <input class="form-input" type="text" id="dropoffAddress" placeholder="e.g. 23 Trans-Amadi, PH" required>
+          <div class="form-error" id="dropoffAddressError"></div>
+        </div>
+
+        <h3 style="margin:var(--space-6) 0 var(--space-4)">Package Details</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="weight">Weight (kg)</label>
+            <input class="form-input" type="number" id="weight" min="0.1" step="0.1" placeholder="e.g. 5" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="packageType">Package Type</label>
+            <select class="form-select" id="packageType" required>
+              <option value="">Select type</option>
+              <option value="document">Document / Envelope</option>
+              <option value="parcel">Parcel / Box</option>
+              <option value="pallet">Pallet</option>
+              <option value="freight">Freight / Bulk</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="urgency">Urgency</label>
+            <select class="form-select" id="urgency" required>
+              <option value="standard">Standard (2-3 days)</option>
+              <option value="express">Express (next day)</option>
+              <option value="same-day">Same Day</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="service">Service Type</label>
+            <select class="form-select" id="service" required>
+              <option value="last-mile">Last-Mile Delivery</option>
+              <option value="ecommerce">Ecommerce Fulfillment</option>
+              <option value="warehousing">Warehousing</option>
+              <option value="freight">Freight Haulage</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:var(--space-6)">Calculate Quote</button>
+      </form>
+
+      <div class="quote-result" id="quoteResult">
+        <h3>Estimated Quote</h3>
+        <div class="price" id="quotedPrice">₦0</div>
+        <p id="quoteDetails" style="color:var(--gray-500)"></p>
+        <p style="font-size:var(--fs-sm);color:var(--gray-400);margin-top:var(--space-4)">This is an estimate. Final pricing may vary based on exact dimensions and pickup location. We'll confirm within 30 minutes during business hours.</p>
+        <a href="/auth/signup" class="btn btn-primary" style="margin-top:var(--space-4)">Sign Up to Book</a>
+        <button class="btn btn-outline mt-4" onclick="document.getElementById('quoteResult').classList.remove('visible');document.getElementById('quoteForm').style.display='block'">Adjust Details</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-cream">
+    <div class="container text-center">
+      <h2>Prefer to Speak With Us?</h2>
+      <p style="color:var(--gray-500);max-width:500px;margin:0 auto var(--space-6)">Call or WhatsApp us and we'll prepare your quote while we talk.</p>
+      <a href="https://wa.me/234800000000" class="btn btn-primary">Chat on WhatsApp</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="/" class="logo-dark">
+            <span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="white"/><path d="M6 10l3 3 5-6" stroke="#B4FF39" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="brand-name">Sharon's</span><span class="brand-route">Route</span>
+          </a>
+          <p style="margin-top:var(--space-4);font-size:var(--fs-sm)">Reliable logistics across Nigeria.</p>
+        </div>
+        <div>
+          <h4>Services</h4>
+          <a href="/services/last-mile-delivery">Last-Mile Delivery</a>
+          <a href="/services/ecommerce-fulfillment">Ecommerce Fulfillment</a>
+          <a href="/services/warehousing">Warehousing</a>
+          <a href="/services/freight-haulage">Freight Haulage</a>
+        </div>
+        <div>
+          <h4>Company</h4>
+          <a href="/about">About Us</a><a href="/blog">Blog</a><a href="/careers">Careers</a><a href="/contact">Contact</a><a href="/faq">FAQ</a>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <a href="/terms">Terms of Service</a><a href="/privacy">Privacy Policy</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Sharon's Route. All rights reserved.</span>
+        <span>RC 0000000</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Nigeria states and LGAs data
+    const statesLGAs = {
+      "Lagos": ["Agege","Ajeromi-Ifelodun","Alimosho","Amuwo-Odofin","Apapa","Badagry","Epe","Eti-Osa","Ibeju-Lekki","Ifako-Ijaiye","Ikeja","Ikorodu","Kosofe","Lagos Island","Lagos Mainland","Mushin","Ojo","Oshodi-Isolo","Shomolu","Surulere"],
+      "Abuja (FCT)": ["Abaji","Abuja Municipal","Bwari","Gwagwalada","Kuje","Kwali"],
+      "Abia": ["Aba North","Aba South","Arochukwu","Bende","Ikawuno","Ikwuano","Isiala-Ngwa North","Isiala-Ngwa South","Isuikwuato","Obi Ngwa","Ohafia","Osisioma","Ugwunagbo","Ukwa East","Ukwa West","Umuahia North","Umuahia South"],
+      "Adamawa": ["Demsa","Fufore","Ganye","Girei","Gombi","Guyuk","Hong","Jada","Lamurde","Madagali","Maiha","Mayo-Belwa","Michika","Mubi North","Mubi South","Numan","Shelleng","Song","Toungo","Yola North","Yola South"],
+      "Akwa Ibom": ["Abak","Eastern Obolo","Eket","Esit Eket","Essien Udim","Etim Ekpo","Etinan","Ibeno","Ibesikpo Asutan","Ibiono-Ibom","Ikot Abasi","Ikot Ekpene","Ini","Itu","Mbo","Mkpat-Enin","Nsit-Atai","Nsit-Ibom","Nsit-Ubium","Obot-Akara","Okobo","Onna","Oron","Oruk Anam","Udung-Uko","Ukanafun","Uruan","Urue-Offong/Oruko","Uyo"],
+      "Anambra": ["Aguata","Anambra East","Anambra West","Anaocha","Awka North","Awka South","Ayamelum","Dunukofia","Ekwusigo","Idemili North","Idemili South","Ihiala","Njikoka","Nnewi North","Nnewi South","Ogbaru","Onitsha North","Onitsha South","Orumba North","Orumba South","Oyi"],
+      "Bauchi": ["Alkaleri","Bauchi","Bogoro","Damban","Darazo","Dass","Gamawa","Ganjuwa","Giade","Itas/Gadau","Jama'are","Katagum","Kirfi","Misau","Ningi","Shira","Tafawa-Balewa","Toro","Warji","Zaki"],
+      "Bayelsa": ["Brass","Ekeremor","Kolokuma/Opokuma","Nembe","Ogbia","Sagbama","Southern Ijaw","Yenagoa"],
+      "Benue": ["Ado","Agatu","Apa","Buruku","Gboko","Guma","Gwer East","Gwer West","Katsina-Ala","Konshisha","Kwande","Logo","Makurdi","Obi","Ogbadibo","Ohimini","Oju","Okpokwu","Otukpo","Tarka","Ukum","Ushongo","Vandeikya"],
+      "Borno": ["Abadam","Askira/Uba","Bama","Bayo","Biu","Chibok","Damboa","Dikwa","Gubio","Guzamala","Gwoza","Hawul","Jere","Kaga","Kala/Balge","Konduga","Kukawa","Kwaya Kusar","Mafa","Magumeri","Maiduguri","Marte","Mobbar","Monguno","Ngala","Nganzai","Shani"],
+      "Cross River": ["Akpabuyo","Odukpani","Akamkpa","Biase","Bekwarra","Belwarra","Boki","Calabar Municipal","Calabar South","Etung","Ikom","Obubra","Obudu","Ogoja","Yakuur","Yala"],
+      "Delta": ["Aniocha North","Aniocha South","Bomadi","Burutu","Ethiope East","Ethiope West","Ika North East","Ika South","Isoko North","Isoko South","Ndokwa East","Ndokwa West","Okpe","Oshimili North","Oshimili South","Patani","Sapele","Udu","Ughelli North","Ughelli South","Ukwuani","Uvwie","Warri North","Warri South","Warri South West"],
+      "Ebonyi": ["Abakaliki","Afikpo North","Afikpo South","Ebonyi","Ezza North","Ezza South","Ikwo","Ishielu","Ivo","Izzi","Ohaozara","Ohaukwu","Onicha"],
+      "Edo": ["Akoko-Edo","Egor","Esan Central","Esan North-East","Esan South-East","Esan West","Etsako Central","Etsako East","Etsako West","Igueben","Ikpoba-Okha","Oredo","Orhionmwon","Ovia North-East","Ovia South-West","Owan East","Owan West","Uhunmwonde"],
+      "Ekiti": ["Ado-Ekiti","Efon","Ekiti East","Ekiti South-West","Ekiti West","Emure","Gbonyin","Ido-Osi","Ijero","Ikere","Ikole","Ilejemeje","Irepodun/Ifelodun","Ise-Orun","Moba","Oye"],
+      "Enugu": ["Aninri","Awgu","Enugu East","Enugu North","Enugu South","Ezeagu","Igbo Etiti","Igbo Eze North","Igbo Eze South","Isi Uzo","Nkanu East","Nkanu West","Nsukka","Udenu","Udi","Uzo-Uwani"],
+      "Gombe": ["Akko","Balanga","Billiri","Dukku","Funakaye","Gombe","Kaltungo","Kwami","Nafada","Shongom","Yamaltu/Deba"],
+      "Imo": ["Aboh Mbaise","Ahiazu Mbaise","Ehime Mbano","Ezinihitte","Ideato North","Ideato South","Ihitte/Uboma","Ikeduru","Isiala Mbano","Isu","Mbaitoli","Ngor Okpala","Njaba","Nkwerre","Nwangele","Obowo","Oguta","Ohaji/Egbema","Okigwe","Orlu","Orsu","Oru East","Oru West","Owerri Municipal","Owerri North","Owerri West","Unuimo"],
+      "Jigawa": ["Auyo","Babura","Biriniwa","Birnin Kudu","Buji","Dutse","Gagarawa","Garki","Gumel","Guri","Gwaram","Gwiwa","Hadejia","Jahun","Kafin Hausa","Kaugama","Kazaure","Kiri Kasama","Kiyawa","Maigatari","Malam Madori","Miga","Ringim","Roni","Sule Tankarkar","Taura","Yankwashi"],
+      "Kaduna": ["Birnin Gwari","Chikun","Giwa","Igabi","Ikara","Jaba","Jema'a","Kachia","Kaduna North","Kaduna South","Kagarko","Kajuru","Kaura","Kauru","Kubau","Kudan","Lere","Makarfi","Sabon Gari","Sanga","Soba","Tudun Wada","Zangon Kataf","Zaria"],
+      "Kano": ["Ajingi","Albasu","Bagwai","Bebeji","Bichi","Bunkure","Dala","Dambatta","Dawakin Kudu","Dawakin Tofa","Doguwa","Fagge","Gabasawa","Garko","Garun Mallam","Gaya","Gezawa","Gwale","Gwarzo","Kabo","Kano Municipal","Karaye","Kibiya","Kiru","Kumbotso","Kunchi","Kura","Madobi","Makoda","Minjibir","Nasarawa","Rano","Rimin Gado","Rogo","Shanono","Sumaila","Takai","Tarauni","Tofa","Tsanyawa","Tudun Wada","Ungogo","Warawa","Wudil"],
+      "Katsina": ["Bakori","Batagarawa","Batsari","Baure","Bindawa","Charanchi","Dandume","Danja","Dan Musa","Daura","Dutsi","Dutsin Ma","Faskari","Funtua","Ingawa","Jibia","Kafur","Kaita","Kankara","Kankia","Katsina","Kurfi","Kusada","Mai'Adua","Malumfashi","Mani","Mashi","Matazu","Musawa","Rimi","Sabuwa","Safana","Sandamu","Zango"],
+      "Kebbi": ["Aleiro","Arewa Dandi","Argungu","Augie","Bagudo","Birnin Kebbi","Bunza","Dandi","Fakai","Gwandu","Jega","Kalgo","Koko/Besse","Maiyama","Ngaski","Sakaba","Shanga","Suru","Wasagu/Danko","Yauri","Zuru"],
+      "Kogi": ["Adavi","Ajaokuta","Ankpa","Bassa","Dekina","Ibaji","Idah","Igalamela-Odolu","Ijumu","Kabba/Bunu","Kogi","Lokoja","Mopa-Muro","Ofu","Ogori/Magongo","Okehi","Okene","Olamaboro","Omala","Yagba East","Yagba West"],
+      "Kwara": ["Asa","Baruten","Edu","Ekiti","Ifelodun","Ilorin East","Ilorin South","Ilorin West","Irepodun","Isin","Kaiama","Moro","Offa","Oke Ero","Oyun","Pategi"],
+      "Nasarawa": ["Akwanga","Awe","Doma","Karu","Keana","Keffi","Kokona","Lafia","Nasarawa","Nasarawa Egon","Obi","Toto","Wamba"],
+      "Niger": ["Agaie","Agwara","Bida","Borgu","Bosso","Chanchaga","Edati","Gbako","Gurara","Katcha","Kontagora","Lapai","Lavun","Magama","Mariga","Mashegu","Mokwa","Muya","Paikoro","Rafi","Rijau","Shiroro","Suleja","Tafa","Wushishi"],
+      "Ogun": ["Abeokuta North","Abeokuta South","Ado-Odo/Ota","Ewekoro","Ifo","Ijebu East","Ijebu North","Ijebu North East","Ijebu Ode","Ikenne","Imeko Afon","Ipokia","Obafemi Owode","Odeda","Odogbolu","Ogun Waterside","Remo North","Shagamu","Yewa North","Yewa South"],
+      "Ondo": ["Akoko North-East","Akoko North-West","Akoko South-East","Akoko South-West","Akure North","Akure South","Ese Odo","Idanre","Ifedore","Ilaje","Ile-Oluji/Okeigbo","Irele","Odigbo","Okitipupa","Ondo East","Ondo West","Ose","Owo"],
+      "Osun": ["Atakunmosa East","Atakunmosa West","Aiyedaade","Aiyedire","Boluwaduro","Boripe","Ede North","Ede South","Egbedore","Ejigbo","Ife Central","Ife East","Ife North","Ife South","Ifedayo","Ifelodun","Ila","Ilesa East","Ilesa West","Irepodun","Irewole","Isokan","Iwo","Obokun","Odo Otin","Ola Oluwa","Olorunda","Oriade","Orolu","Osogbo"],
+      "Oyo": ["Afijio","Akinyele","Atiba","Atisbo","Egbeda","Ibadan North","Ibadan North-East","Ibadan North-West","Ibadan South-East","Ibadan South-West","Irepo","Iseyin","Itesiwaju","Iwajowa","Kajola","Lagelu","Ogbomoso North","Ogbomoso South","Ogo Oluwa","Olorunsogo","Oluyole","Ona Ara","Orelope","Ori Ire","Oyo East","Oyo West","Saki East","Saki West","Surulere"],
+      "Plateau": ["Barkin Ladi","Bassa","Bokkos","Jos East","Jos North","Jos South","Kanam","Kanke","Langtang North","Langtang South","Mangu","Mikang","Pankshin","Qua'an Pan","Riyom","Shendam","Wase"],
+      "Rivers": ["Abua/Odual","Ahoada East","Ahoada West","Akuku Toru","Andoni","Asari-Toru","Bonny","Degema","Eleme","Emohua","Etche","Gokana","Ikwerre","Khana","Obio/Akpor","Ogba/Egbema/Ndoni","Ogu/Bolo","Okrika","Omuma","Opobo/Nkoro","Oyigbo","Port Harcourt","Tai"],
+      "Sokoto": ["Binji","Bodinga","Dange Shuni","Gada","Goronyo","Gudu","Gwadabawa","Illela","Isa","Kebbe","Kware","Rabah","Sabon Birni","Shagari","Silame","Sokoto North","Sokoto South","Tambuwal","Tangaza","Tureta","Wamako","Wurno","Yabo"],
+      "Taraba": ["Ardo Kola","Bali","Donga","Gashaka","Gassol","Ibi","Jalingo","Karim Lamido","Kurmi","Lau","Sardauna","Takum","Ussa","Wukari","Yorro","Zing"],
+      "Yobe": ["Bade","Bursari","Damaturu","Fika","Fune","Geidam","Gujba","Gulani","Jakusko","Karasuwa","Machina","Nangere","Nguru","Potiskum","Tarmuwa","Yusufari"],
+      "Zamfara": ["Anka","Bakura","Birnin Magaji","Bukkuyum","Bungudu","Gummi","Gusau","Isa","Kaura Namoda","Kiyawa","Maradun","Maru","Shinkafi","Talata Mafara","Zurmi"]
+    };
+
+    const stateSelects = document.querySelectorAll('[id$="State"]');
+    const lgaSelects = document.querySelectorAll('[id$="Lga"]');
+
+    function populateStates() {
+      const states = Object.keys(statesLGAs).sort();
+      stateSelects.forEach(sel => {
+        sel.innerHTML = '<option value="">Select state</option>';
+        states.forEach(s => {
+          sel.innerHTML += `<option value="${s}">${s}</option>`;
+        });
+      });
+    }
+
+    function updateLGAs(stateSelect, lgaSelect) {
+      const state = stateSelect.value;
+      lgaSelect.innerHTML = '<option value="">Select LGA</option>';
+      if (state && statesLGAs[state]) {
+        statesLGAs[state].sort().forEach(lga => {
+          lgaSelect.innerHTML += `<option value="${lga}">${lga}</option>`;
+        });
+      }
+    }
+
+    populateStates();
+    stateSelects.forEach((sel, i) => {
+      sel.addEventListener('change', () => updateLGAs(sel, lgaSelects[i]));
+    });
+
+    // Quote calculation — calls server-side pricing API
+    document.getElementById('quoteForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const weight = parseFloat(document.getElementById('weight').value) || 0;
+      const urgency = document.getElementById('urgency').value;
+      const service = document.getElementById('service').value;
+      const packageType = document.getElementById('packageType').value;
+
+      try {
+        const res = await fetch('/api/pricing/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ service, urgency, weight, packageType })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+
+        document.getElementById('quotedPrice').textContent = '₦' + data.estimatedCost.toLocaleString();
+        document.getElementById('quoteDetails').textContent = `${service.replace('-',' ')} · ${weight}kg · ${urgency.replace('-',' ')}`;
+        document.getElementById('quoteResult').classList.add('visible');
+        document.getElementById('quoteForm').style.display = 'none';
+      } catch (err) {
+        alert('Quote error: ' + err.message);
+      }
+    });
+
+    // Nav
+    document.querySelector('.nav-toggle').addEventListener('click', function() {
+      const expanded = this.getAttribute('aria-expanded') === 'true' ? false : true;
+      this.setAttribute('aria-expanded', expanded);
+      this.classList.toggle('active');
+      document.querySelector('.nav-mobile').classList.toggle('open');
+    });
+    document.querySelectorAll('.nav-mobile a').forEach(function(l) {
+      l.addEventListener('click', function() {
+        document.querySelector('.nav-toggle').classList.remove('active');
+        document.querySelector('.nav-mobile').classList.remove('open');
+        document.querySelector('.nav-toggle').setAttribute('aria-expanded', 'false');
+      });
+    });
+  </script>
+</body>
+</html>
