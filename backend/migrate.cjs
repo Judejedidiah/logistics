@@ -12,6 +12,7 @@ if (!DATABASE_URL) {
 async function migrate() {
   const pool = new Pool({
     connectionString: DATABASE_URL,
+    family: 4,
     ssl: { rejectUnauthorized: false },
     connectionTimeoutMillis: 15000
   });

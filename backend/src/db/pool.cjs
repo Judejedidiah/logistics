@@ -6,6 +6,7 @@ const connectionString = DATABASE_URL || null;
 
 const pool = connectionString ? new Pool({
   connectionString,
+  family: 4,
   ssl: { rejectUnauthorized: false },
   connectionTimeoutMillis: 10000,
   idleTimeoutMillis: 10000,
