@@ -7,7 +7,8 @@
     "start": "node server.cjs",
     "dev": "node --watch server.cjs",
     "db:migrate": "node backend/migrate.cjs",
-    "db:migrate:unix": "node backend/migrate.cjs"
+    "db:migrate:unix": "node backend/migrate.cjs",
+    "db:seed:staff": "node backend/scripts/seed-staff.cjs"
   },
   "engines": {
     "node": ">=18.0.0"
