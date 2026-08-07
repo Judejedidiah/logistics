@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animation Showcase — Sharon's Route</title>
+  <meta name="description" content="Scroll-driven animation showcase: every section fades and rises into view on entry.">
+  <link rel="stylesheet" href="../styles/base.css">
+  <style>
+    body { background: var(--cream); }
+
+    /* ---- Unified scroll-reveal pattern (Section 03 reference) ---- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition:
+        opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+        transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .showcase-hero {
+      background: var(--navy);
+      padding: 120px 0 var(--space-16);
+      text-align: center;
+    }
+    .showcase-hero h1 {
+      color: var(--white);
+      font-size: clamp(var(--fs-4xl), 6vw, var(--fs-6xl));
+      margin-bottom: var(--space-4);
+    }
+    .showcase-hero p {
+      color: rgba(255, 255, 255, 0.7);
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .showcase-section { padding: var(--space-16) 0; }
+
+    .show-label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-family: var(--font-heading);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--orange);
+      margin-bottom: var(--space-3);
+    }
+    .show-label .n {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-full);
+      background: var(--navy);
+      color: var(--lime);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+    }
+    .showcase-section-title { font-size: clamp(var(--fs-2xl), 4vw, var(--fs-4xl)); margin-bottom: var(--space-4); }
+    .showcase-section-sub { color: var(--gray-500); max-width: 640px; margin-bottom: var(--space-10); }
+
+    .stat-showcase { display: grid; gap: var(--space-6); grid-template-columns: 1fr; }
+    @media (min-width: 640px) { .stat-showcase { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .stat-showcase { grid-template-columns: repeat(4, 1fr); } }
+    .stat-showcase .card { text-align: center; }
+    .stat-showcase .num { font-size: var(--fs-4xl); font-weight: 800; font-family: var(--font-heading); color: var(--orange); }
+
+    .steps-showcase { display: grid; gap: var(--space-6); grid-template-columns: 1fr; }
+    @media (min-width: 768px) { .steps-showcase { grid-template-columns: repeat(4, 1fr); } }
+
+    .quote-showcase { max-width: 760px; margin: 0 auto; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .reveal * {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="container nav-inner">
+      <a href="/" class="logo-light" aria-label="Sharon's Route home">
+        <span class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#0B1F3A"/><path d="M6 10l3 3 5-6" stroke="white" stroke-width="2"/></svg></span>
+        <span class="brand-name">Sharon's</span><span class="brand-route">Route</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/animation-showcase" class="btn btn-sm" style="color:var(--orange);border:2px solid var(--orange);border-radius:var(--radius-full)">Showcase</a></li>
+        <li><a href="/services">Services</a></li>
+        <li><a href="/track">Track</a></li>
+        <li><a href="/auth/login" class="btn btn-primary btn-sm">Sign In</a></li>
+      </ul>
+      <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="nav-mobile" role="menu">
+      <a href="/home" role="menuitem">Home</a>
+      <a href="/services" role="menuitem">Services</a>
+      <a href="/track" role="menuitem">Track Shipment</a>
+      <a href="/auth/login" class="btn btn-primary mt-6" role="menuitem">Sign In</a>
+    </div>
+  </nav>
+
+  <section class="showcase-hero">
+    <div class="container">
+      <span class="pill pill-lime mb-4">Animation Showcase</span>
+      <h1>One reveal. Everywhere.</h1>
+      <p>Every section on this page uses the same scroll-triggered reveal — fading out and rising into place with a gentle stagger when it enters the viewport.</p>
+    </div>
+  </section>
+
+  <!-- Section 01 — Services -->
+  <section data-reveal-group class="showcase bg-cream section" style="padding-top:1rem">
+    <div class="container">
+      <div class="show-label"><span class="n">01</span> Services</div>
+      <h2 data-reveal class="showcase-section-title">We move it all</h2>
+      <p data-reveal class="showcase-section-sub">Every card below rises in sequence the moment this section scrolls into view.</p>
+      <div class="services-grid">
+        <div data-reveal class="card"><h3>Last-Mile Delivery</h3><p style="color:var(--gray-500);font-size:var(--fs-sm)">City-to-door courier service trusted by thousands of Nigerian businesses.</p></div>
+        <div data-reveal class="card"><h3>Ecommerce Fulfillment</h3><p style="color:var(--gray-500);font-size:var(--fs-sm)">Storage, pick, pack and dispatch for online stores, from one order to thousands.</p></div>
+        <div data-reveal class="card"><h3>Warehousing</h3><p style="color:var(--gray-500);font-size:var(--fs-sm)">Secure, scalable storage in hub cities with live inventory visibility.</p></div>
+        <div data-reveal class="card"><h3>Freight Haulage</h3><p style="color:var(--gray-500);font-size:var(--fs-sm)">Inter-state and bulk freight across all 36 states and the FCT.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 02 — Stats -->
+  <section data-reveal-group class="section bg-cream">
+    <div class="container">
+      <div class="show-label"><span class="n">02</span> By the numbers</div>
+      <h2 data-reveal class="showcase-section-title">Built on results</h2>
+      <p data-reveal class="showcase-section-sub">Same fade-and-rise timing, applied to a stat layout.</p>
+      <div class="stat-showcase">
+        <div data-reveal class="card"><div class="num">36</div><div style="font-size:var(--fs-xs);color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;font-weight:600;margin-top:var(--space-1)">States Covered</div></div>
+        <div data-reveal class="card"><div class="num">5,000+</div><div style="font-size:var(--fs-xs);color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;font-weight:600;margin-top:var(--space-1)">Deliveries</div></div>
+        <div data-reveal class="card"><div class="num">99%</div><div style="font-size:var(--fs-xs);color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;font-weight:600;margin-top:var(--space-1)">On-Time Rate</div></div>
+        <div data-reveal class="card"><div class="num">24/7</div><div style="font-size:var(--fs-xs);color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;font-weight:600;margin-top:var(--space-1)">Support</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 03 — THE reference section -->
+  <section data-reveal-group class="section bg-navy" style="background:linear-gradient(180deg,var(--navy) 0%,var(--navy-light) 100%)">
+    <div class="container">
+      <span class="pill pill-lime mb-4">Reference Pattern</span>
+      <div class="show-label" style="color:var(--lime)"><span class="n" style="background:var(--lime);color:var(--navy)">03</span> The reveal pattern</div>
+      <h2 data-reveal class="showcase-section-title" style="color:var(--white)">This section defines the style</h2>
+      <p data-reveal class="showcase-section-sub" style="color:rgba(255,255,255,.7)">Fade out → rise 40px → eased in by IntersectionObserver, each card staggered ~90ms after the last. Every section on this page reuses exactly this pattern.</p>
+      <div class="grid grid-3">
+        <div data-reveal class="card card-navy"><h4>Opacity</h4><p style="color:rgba(255,255,255,.7);font-size:var(--fs-sm);margin:0">Fades from 0 → 1</p></div>
+        <div data-reveal class="card card-navy"><h4>Rise</h4><p style="color:rgba(255,255,255,.7);font-size:var(--fs-sm);margin:0">Lifts up 40px from below</p></div>
+        <div data-reveal class="card card-lime"><h4 style="color:var(--navy)">Stagger</h4><p style="color:var(--navy);font-size:var(--fs-sm);margin:0">90ms per element</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 04 — How it works -->
+  <section data-reveal-group class="section">
+    <div class="container">
+      <div class="show-label"><span class="n">04</span> How it works</div>
+      <h2 data-reveal class="showcase-section-title">Four steps, same flow</h2>
+      <p data-reveal class="showcase-section-sub">Steps cascade in from top to bottom as the section reveals.</p>
+      <div class="steps-showcase">
+        <div data-reveal class="how-card"><div class="how-card-icon">1</div><h3>Book</h3><p style="color:var(--gray-500);font-size:var(--fs-sm)">Schedule a pickup online in minutes.</p></div>
+        <div data-reveal class="how-card"><div class="how-card-icon">2</div><h3>Pickup</h3><p style="color:var(--gray-500);font-size:var(--fs-sm)">We collect from any address nationwide.</p></div>
+        <div data-reveal class="how-card"><div class="how-card-icon">3</div><h3>Transit</h3><p style="color:var(--gray-500);font-size:var(--fs-sm)">Track your parcel live from dispatch to door.</p></div>
+        <div data-reveal class="how-card"><div class="how-card-icon">4</div><h3>Delivered</h3><p style="color:var(--gray-500);font-size:var(--fs-sm)">Confirmed delivery with proof in hand.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 05 — Testimonial -->
+  <section data-reveal-group class="section bg-cream">
+    <div class="container">
+      <div class="show-label"><span class="n">05</span> Testimonial</div>
+      <h2 data-reveal class="showcase-section-title">Word on the street</h2>
+      <div data-reveal class="card quote-showcase">
+        <p style="font-size:var(--fs-xl);line-height:1.6;color:var(--navy);font-family:var(--font-heading);font-weight:600">"Sharon's Route is the first carrier that actually tells me where my shipment is. The dashboard and the pacing of updates make logistics feel effortless."</p>
+        <p class="mt-6" style="color:var(--gray-500);font-size:var(--fs-sm);margin:0"><strong style="color:var(--navy)">Chioma A.</strong> — Boutique founder, Lagos</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 06 — CTA -->
+  <section data-reveal-group class="cta-section">
+    <div class="container">
+      <h2 data-reveal>Ready to ship with confidence?</h2>
+      <p data-reveal>Get a quote in under two minutes — no account required.</p>
+      <div data-reveal style="display:flex;gap:var(--space-4);justify-content:center;flex-wrap:wrap">
+        <a href="/quote" class="btn btn-primary">Get a Quote</a>
+        <a href="/track" class="btn btn-outline-dark">Track Shipment</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div><h4>Sharon's Route</h4><p style="font-size:var(--fs-sm);color:rgba(255,255,255,.6)">Nigerian last-mile delivery, fulfillment, warehousing and freight across all 36 states.</p></div>
+        <div><h4>Services</h4><a href="/services/last-mile-delivery">Last-Mile Delivery</a><a href="/services/ecommerce-fulfillment">Ecommerce Fulfillment</a><a href="/services/warehousing">Warehousing</a><a href="/services/freight-haulage">Freight Haulage</a></div>
+        <div><h4>Company</h4><a href="/about">About</a><a href="/careers">Careers</a><a href="/blog">Blog</a><a href="/contact">Contact</a></div>
+        <div><h4>Support</h4><a href="/faq">FAQ</a><a href="/track">Track a Parcel</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 Sharon's Route. All rights reserved.</span><span>Lagos · Abuja · Port Harcourt · Ibadan · Kano · Enugu</span></div>
+    </div>
+  </footer>
+
+  <script>
+    // Navigation mobile toggle
+    (function () {
+      var toggle = document.querySelector('.nav-toggle');
+      var mobile = document.querySelector('.nav-mobile');
+      if (!toggle || !mobile) return;
+      toggle.addEventListener('click', function () {
+        var open = mobile.classList.toggle('open');
+        toggle.classList.toggle('active', open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    })();
+
+    // Unified scroll-reveal driver — the Section 03 pattern
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      var groups = document.querySelectorAll('[data-reveal-group]');
+      if (groups.length === 0) return;
+
+      var seen = [];
+      groups.forEach(function (group) {
+        var items = group.querySelectorAll('[data-reveal]');
+        items.forEach(function (el) {
+          if (seen.indexOf(el) === -1) {
+            el.classList.add('reveal');
+            seen.push(el);
+          }
+        });
+      });
+
+      if (!('IntersectionObserver' in window)) {
+        seen.forEach(function (el) { el.classList.add('in-view'); });
+        return;
+      }
+
+      function revealGroup(entry) {
+        var group = entry.target;
+        var items = Array.prototype.slice.call(group.querySelectorAll('[data-reveal]'));
+        // Reveal every item in the group, staggered from their DOM order.
+        items.forEach(function (el, i) {
+          el.classList.add('in-view');
+          el.style.transitionDelay = Math.min(i * 90, 540) + 'ms';
+        });
+        setTimeout(function () {
+          items.forEach(function (el) { el.style.transitionDelay = ''; });
+        }, 900);
+      }
+
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            revealGroup(entry);
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+      groups.forEach(function (group) { io.observe(group); });
+    })();
+  </script>
+</body>
+</html>

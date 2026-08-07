@@ -137,6 +137,7 @@ const pageRoutes = [
   { route: '/faq', file: 'faq.html' },
   { route: '/terms', file: 'terms.html' },
   { route: '/privacy', file: 'privacy.html' },
+  { route: '/animation-showcase', file: 'animation-showcase.html' },
   { route: '/auth/login', file: '../auth/login.html' },
   { route: '/auth/signup', file: '../auth/signup.html' },
   { route: '/auth/reset-password', file: '../auth/reset-password.html' },
