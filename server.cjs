@@ -22,8 +22,6 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use(express.static(path.join(__dirname, 'public')));
-app.use('/styles', express.static(path.join(__dirname, 'styles')));
-app.use('/assets', express.static(path.join(__dirname, 'assets')));
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -204,4 +202,8 @@ async function start() {
   });
 }
 
-start();
+if (require.main === module) {
+  start();
+}
+
+module.exports = app;
